@@ -103,6 +103,23 @@ summary{cursor:pointer;min-height:36px;display:flex;align-items:center}
 .deckpg .body{flex:1;overflow:auto;padding:16px 16px calc(env(safe-area-inset-bottom) + 20px)}
 #deckbtn{padding:0 12px;background:#000a;border-color:#ffffff2a;font-size:14px;white-space:nowrap}
 #deckbtn b{color:var(--acc,#6fd3c1)}
+.scanbar{position:absolute;left:0;right:0;bottom:0;z-index:15;background:var(--glass);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid #ffffff1a;border-radius:22px 22px 0 0;padding:14px 16px calc(env(safe-area-inset-bottom) + 14px);transform:translateY(110%);transition:transform .3s cubic-bezier(.2,.8,.2,1)}
+.app.scanning .scanbar{transform:none}
+.app.scanning .sheet,.app.scanning .seg,.app.scanning #deckbtn,.app.scanning #colbtn{visibility:hidden}
+.scanbar .hd{display:flex;align-items:baseline;gap:8px;font-size:14px;color:var(--mute)}
+.scanbar .hd b{color:var(--ink);font-size:16px}.scanbar .hd span{margin-left:auto}
+.scanlast{display:flex;align-items:center;gap:10px;margin:10px 0;min-height:58px;padding:8px 12px;border-radius:14px;background:#0c1113;border:1px solid var(--line)}
+.scanlast.flash{animation:fl .6s ease}@keyframes fl{0%{border-color:var(--acc);background:#38e1c626}100%{}}
+.scanlast .nm2{flex:1;min-width:0;font-weight:600;line-height:1.25}.scanlast .nm2 small{display:block;color:var(--mute);font-weight:400;font-size:13px}
+.scanlast .q{font:700 20px Inter,system-ui,sans-serif;color:var(--acc);min-width:36px;text-align:center}
+.scanlast button{min-width:44px;padding:0 10px}
+.scanrec{display:flex;gap:6px;overflow-x:auto;margin-bottom:10px;font-size:13px;color:var(--mute);white-space:nowrap}
+.scanrec span{padding:4px 9px;border-radius:99px;background:#ffffff12}
+.scanbar .row button{flex:1}
+.grid .q{color:var(--acc);font-weight:700;margin-right:4px}
+.colfind{width:100%;margin-top:12px;min-height:46px;border-radius:12px;border:1px solid var(--line);background:#0c1113;color:var(--ink);font:15px Inter,system-ui,sans-serif;padding:0 12px}
+#colbtn{padding:0 12px;background:#000a;border-color:#ffffff2a;font-size:14px;white-space:nowrap}
+@media (max-width:430px){.top h1{display:none}.top .seg{margin-right:auto}}
 /* abertura */
 .start{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:24px;background:radial-gradient(120% 80% at 50% 30%,#163a35,var(--bg) 70%)}
 .start h2{font:700 32px/1.05 Cinzel,serif;margin:0 0 12px}
@@ -126,6 +143,7 @@ summary{cursor:pointer;min-height:36px;display:flex;align-items:center}
       <button data-mode="c" aria-pressed="false">Leitura</button>
     </div>
     <button id="deckbtn" aria-label="Meu deck">Deck</button>
+    <button id="colbtn" aria-label="Minha coleção">Coleção</button>
     <button class="icon" id="pause" aria-label="Pausar leitura">❚❚</button>
   </div>
   <div class="st"><span id="st">Procurando o nome da carta…</span></div>
@@ -158,10 +176,29 @@ summary{cursor:pointer;min-height:36px;display:flex;align-items:center}
       <button data-mode="c" aria-pressed="false">Modo leitura</button>
     </div>
     <button class="pri" id="go">Abrir câmera</button>
-    <div style="margin-top:12px"><button id="deckbtn0">Meu deck</button></div>
+    <div class="row" style="margin-top:12px;justify-content:center;gap:8px"><button id="deckbtn0">Meu deck</button><button id="colbtn0">Minha coleção</button></div>
     <p id="load" style="margin-top:16px"></p>
     <p id="cnt0" style="font-size:13px"></p>
   </div></div>
+
+  <section class="scanbar" id="scanbar" aria-label="Escaneando">
+    <div class="hd">Escaneando para <b id="scanto">Meu deck</b><span id="scantot">0 cartas</span></div>
+    <div class="scanlast" id="scanlast"><div class="nm2" id="scanname">Aponte para uma carta. Cada carta lida entra na lista.</div><button id="scanminus" aria-label="Tirar uma">−</button><div class="q" id="scanq"></div><button id="scanplus" aria-label="Somar mais uma">+</button></div>
+    <div class="scanrec" id="scanrec"></div>
+    <div class="row"><button id="scanundo">Desfazer</button><button class="pri" id="scandone">Concluir</button></div>
+  </section>
+
+  <section class="deckpg" id="colpg" aria-label="Minha coleção">
+    <header><h2>Minha coleção</h2><button class="pri" id="colclose">Pronto</button></header>
+    <div class="body">
+      <p class="deckinfo" id="colinfo"></p>
+      <div class="row" style="margin-top:10px"><button class="pri" id="colscan">Escanear coleção</button><button id="colexp">Exportar lista</button></div>
+      <input class="colfind" id="colq" placeholder="Filtrar pelo nome" autocomplete="off" aria-label="Filtrar coleção">
+      <div class="grid" id="colgrid"></div>
+      <div class="row" style="margin-top:18px"><button id="colclr">Apagar coleção</button></div>
+      <p class="deckinfo" style="margin-top:12px">Toque numa carta para tirar uma cópia. A coleção fica guardada só neste celular.</p>
+    </div>
+  </section>
 
   <section class="deckpg" id="deckpg" aria-label="Meu deck">
     <header><h2>Meu deck</h2><button class="pri" id="deckclose">Pronto</button></header>
@@ -174,6 +211,7 @@ summary{cursor:pointer;min-height:36px;display:flex;align-items:center}
           <input type="file" id="deckinput" accept=".txt,text/plain" hidden>
         </details>
       </div>
+      <div class="row" style="margin-top:14px"><button class="pri" id="deckscan">Escanear cartas para o deck</button></div>
       <p class="deckinfo" style="margin-top:18px">Com um deck importado, a câmera procura só as cartas dele: lê mais rápido e erra menos. As imagens baixadas ficam no celular.</p>
     </div>
   </section>
@@ -209,7 +247,7 @@ const NOTE={
 let IA={},PRINT={};
 const $=id=>document.getElementById(id);
 const norm=s=>s.toLowerCase().normalize("NFD").replace(/[^a-z0-9]/g,"");
-let pass=0,lastT=0,NAMES=[],KEYS=[],worker=null,live=true,busy=false,times=[],reads=0,last=null,streak=0,shown=null,showEn=false,hist=[];
+let SCAN=null,pass=0,lastT=0,NAMES=[],KEYS=[],worker=null,live=true,busy=false,times=[],reads=0,last=null,streak=0,shown=null,showEn=false,hist=[];
 let mode="a";try{mode=localStorage.getItem("modo")||"a"}catch(e){}
 const cache=new Map();
 function lev(a,b){if(Math.abs(a.length-b.length)>4)return 99;const m=a.length,n=b.length;let p=Array(n+1).fill(0).map((_,j)=>j);for(let i=1;i<=m;i++){const q=[i];for(let j=1;j<=n;j++)q[j]=Math.min(p[j]+1,q[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=q}return p[n]}
@@ -297,14 +335,17 @@ async function loop(){
       metrics(raw,conf,m);
       if(live&&m&&conf>=50){
         const now=performance.now();streak=(last===m.name&&now-lastT<2500)?streak+1:1;last=m.name;lastT=now;
-        if(streak>=2){state("ok","Carta encontrada");if(!shown||shown.en!==m.name||mode==="c")await showCard(m.name,true)}
+        if(streak>=2&&SCAN){scanHit(m.name)}else if(streak>=2){state("ok","Carta encontrada");if(!shown||shown.en!==m.name||mode==="c")await showCard(m.name,true)}
       }else if(live&&performance.now()-lastT>2500){streak=0;last=null;state("",shown?"Procurando outra carta…":"Procurando o nome da carta…")}
     }catch(e){state("","Erro na leitura")}
   }
   busy=false;requestAnimationFrame(loop);
 }
 document.querySelectorAll("[data-mode]").forEach(b=>b.addEventListener("click",()=>setMode(b.dataset.mode)));
-$("go").addEventListener("click",async()=>{
+let camP=null;
+function startCam(){if(!camP)camP=startCam0().catch(e=>{camP=null;throw e});return camP}
+$("go").addEventListener("click",()=>startCam().catch(()=>{}));
+async function startCam0(){
   $("go").disabled=true;
   try{
     $("load").textContent="Abrindo câmera…";
@@ -322,8 +363,8 @@ $("go").addEventListener("click",async()=>{
     worker=await Tesseract.createWorker("eng");
     await worker.setParameters({tessedit_pageseg_mode:"11",tessedit_char_whitelist:"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz,'- "});
     $("start").remove();setLive(true);metrics();loop();
-  }catch(e){$("load").textContent="Não consegui abrir: "+e.message+". Confira a permissão da câmera no navegador.";$("go").disabled=false}
-});
+  }catch(e){$("load").textContent="Não consegui abrir: "+e.message+". Confira a permissão da câmera no navegador.";$("go").disabled=false;throw e}
+}
 $("pause").addEventListener("click",()=>setLive(!live));
 $("again").addEventListener("click",()=>{$("read").classList.remove("on");setLive(true)});
 $("lang").addEventListener("click",()=>{showEn=!showEn;render()});
@@ -353,7 +394,7 @@ if("serviceWorker" in navigator){const had=!!navigator.serviceWorker.controller;
 let DECK={cards:[],only:true,imgs:{}};try{DECK=Object.assign(DECK,JSON.parse(localStorage.getItem("deck")||"{}"))}catch(e){}
 let DECKN=[],DECKK=[];
 const BASIC=new Set(["plains","island","swamp","mountain","forest","wastes"]);
-const deckOn=()=>DECK.only&&DECKN.length>0;
+const deckOn=()=>!SCAN&&DECK.only&&DECKN.length>0;
 function saveDeck(){try{localStorage.setItem("deck",JSON.stringify(DECK))}catch(e){}}
 function rebuildDeck(){DECKN=DECK.cards.map(c=>c.n);DECKK=DECKN.map(norm);drawDeck()}
 function parseDeck(txt){
@@ -369,6 +410,67 @@ function parseDeck(txt){
   }
   return {out,miss};
 }
+// ---- escanear (deck ou coleção) ----
+let COL={};try{COL=JSON.parse(localStorage.getItem("colecao")||"{}")||{}}catch(e){}
+function saveCol(){try{localStorage.setItem("colecao",JSON.stringify(COL))}catch(e){}}
+const ptName=n=>(ARENA[n]&&ARENA[n][0])||(PRINT[n]&&PRINT[n].pt.faces[0].name)||(IA[n]&&IA[n][0])||"";
+let scanLog=[],scanSeen=0,scanCur=null;
+function qty(n){if(SCAN==="col")return COL[n]||0;const c=DECK.cards.find(c=>c.n===n);return c?c.q:0}
+function addQty(n,d){
+  if(SCAN==="col"){COL[n]=(COL[n]||0)+d;if(COL[n]<=0)delete COL[n];saveCol()}
+  else{let c=DECK.cards.find(c=>c.n===n);if(!c&&d>0){c={n,q:0};DECK.cards.push(c)}if(c){c.q+=d;if(c.q<=0)DECK.cards=DECK.cards.filter(x=>x!==c)}saveDeck();DECKN=DECK.cards.map(c=>c.n);DECKK=DECKN.map(norm)}
+}
+function scanTotal(){return SCAN==="col"?Object.values(COL).reduce((a,b)=>a+b,0):DECK.cards.reduce((a,c)=>a+c.q,0)}
+function drawScan(flash){
+  $("scantot").textContent=scanTotal()+" cartas";
+  const n=scanCur;const box=$("scanname");
+  if(n){const pt=ptName(n);box.replaceChildren(document.createTextNode(pt||n));if(pt&&pt!==n)box.append(el("small",null,n));$("scanq").textContent=qty(n)+"x"}
+  else{box.textContent="Aponte para uma carta. Cada carta lida entra na lista.";$("scanq").textContent=""}
+  $("scanminus").disabled=$("scanplus").disabled=!n;$("scanundo").disabled=!scanLog.length;
+  $("scanrec").replaceChildren(...scanLog.slice(-8).reverse().map(x=>el("span",null,"+"+x.d+" "+(ptName(x.n)||x.n))));
+  if(flash){const b=$("scanlast");b.classList.remove("flash");void b.offsetWidth;b.classList.add("flash")}
+}
+function scanHit(n){
+  const now=performance.now();
+  // a mesma carta parada na frente da câmera não conta de novo; tire e aponte de novo para somar
+  if(n===scanCur&&now-scanSeen<2500){scanSeen=now;return}
+  scanSeen=now;scanCur=n;addQty(n,1);scanLog.push({n,d:1});state("ok","Adicionada");
+  if(navigator.vibrate)navigator.vibrate(40);drawScan(true);
+}
+async function startScan(to){
+  SCAN=to;scanLog=[];scanCur=null;scanSeen=0;
+  $("deckpg").classList.remove("on");$("colpg").classList.remove("on");
+  $("scanto").textContent=to==="col"?"Minha coleção":"Meu deck";
+  $("app").classList.add("scanning");$("read").classList.remove("on");openSheet(false);drawScan();
+  try{await startCam()}catch(e){stopScan(false);return}
+  setLive(true);streak=0;last=null;
+}
+function stopScan(reopen=true){
+  const to=SCAN;SCAN=null;$("app").classList.remove("scanning");streak=0;last=null;
+  rebuildDeck();drawCol();if(reopen&&to)(to==="col"?openCol:openDeck)(true);
+}
+$("scanplus").onclick=()=>{if(scanCur){addQty(scanCur,1);scanLog.push({n:scanCur,d:1});drawScan(true)}};
+$("scanminus").onclick=()=>{if(scanCur&&qty(scanCur)>0){addQty(scanCur,-1);scanLog.push({n:scanCur,d:-1});drawScan()}};
+$("scanundo").onclick=()=>{const x=scanLog.pop();if(x){addQty(x.n,-x.d);scanCur=x.n;scanSeen=performance.now();drawScan()}};
+$("scandone").onclick=()=>stopScan(true);
+$("deckscan").onclick=()=>startScan("deck");
+$("colscan").onclick=()=>startScan("col");
+function openCol(o){if(o)drawCol();$("colpg").classList.toggle("on",o)}
+$("colbtn").onclick=()=>openCol(true);$("colbtn0").onclick=()=>openCol(true);$("colclose").onclick=()=>openCol(false);
+function drawCol(){
+  const ns=Object.keys(COL),tot=Object.values(COL).reduce((a,b)=>a+b,0);
+  $("colbtn").textContent=tot?"Coleção "+tot:"Coleção";
+  $("colinfo").textContent=ns.length?`${tot} cartas, ${ns.length} diferentes`:"Coleção vazia. Toque em Escanear coleção e passe as cartas na frente da câmera, uma de cada vez.";
+  $("colexp").disabled=$("colclr").disabled=!ns.length;
+  const f=norm($("colq").value||"");const g=$("colgrid");g.replaceChildren();
+  for(const n of ns.sort((a,b)=>(ptName(a)||a).localeCompare(ptName(b)||b))){const pt=ptName(n);if(f&&!norm(n).includes(f)&&!norm(pt).includes(f))continue;
+    const b=el("button");b.dataset.n=n;b.append(el("span","q",COL[n]+"x"),document.createTextNode(pt||n));if(pt&&pt!==n)b.append(el("small",null,n));g.append(b)}
+}
+$("colq").addEventListener("input",drawCol);
+$("colgrid").addEventListener("click",e=>{const b=e.target.closest("button[data-n]");if(!b)return;const n=b.dataset.n;COL[n]--;if(COL[n]<=0)delete COL[n];saveCol();drawCol()});
+$("colexp").onclick=()=>{const txt=Object.entries(COL).sort().map(([n,q])=>q+"x "+n).join("\n");const a=el("a");a.href=URL.createObjectURL(new Blob([txt],{type:"text/plain"}));a.download="minha-colecao.txt";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
+$("colclr").onclick=()=>{if(confirm("Apagar toda a coleção deste celular?")){COL={};saveCol();drawCol()}};
+drawCol();
 function deckLabel(){const n=DECK.cards.length;const b=$("deckbtn");if(b)b.innerHTML=n?(deckOn()?"Deck <b>"+n+"</b>":"Deck "+n):"Deck"}
 function openDeck(o){if(o&&!DECK.cards.length)$("deckedit").open=true;$("deckpg").classList.toggle("on",o)}
 $("deckbtn").onclick=()=>openDeck(true);$("deckbtn0").onclick=()=>openDeck(true);$("deckclose").onclick=()=>openDeck(false);
@@ -385,7 +487,7 @@ function drawDeck(){deckLabel();
   dl.addEventListener("click",downloadImages);
   clr.addEventListener("click",async()=>{DECK={cards:[],only:true,imgs:{}};saveDeck();try{await caches.delete("leitor-imagens")}catch(e){}rebuildDeck()});
   const g=el("div","grid");
-  for(const c of [...DECK.cards].sort((a,b)=>a.n.localeCompare(b.n))){const pt=(ARENA[c.n]&&ARENA[c.n][0])||(PRINT[c.n]&&PRINT[c.n].pt.faces[0].name)||(IA[c.n]&&IA[c.n][0])||"";const b=el("button");b.dataset.n=c.n;b.append(document.createTextNode(pt||c.n));if(pt&&pt!==c.n)b.append(el("small",null,c.n));g.append(b)}
+  for(const c of [...DECK.cards].sort((a,b)=>a.n.localeCompare(b.n))){const pt=(ARENA[c.n]&&ARENA[c.n][0])||(PRINT[c.n]&&PRINT[c.n].pt.faces[0].name)||(IA[c.n]&&IA[c.n][0])||"";const b=el("button");b.dataset.n=c.n;if(c.q>1)b.append(el("span","q",c.q+"x"));b.append(document.createTextNode(pt||c.n));if(pt&&pt!==c.n)b.append(el("small",null,c.n));g.append(b)}
   g.addEventListener("click",e=>{const b=e.target.closest("button[data-n]");if(b){setLive(false);showCard(b.dataset.n)}});
   v.append(g);$("decksum").textContent="Trocar o deck";
 }
@@ -425,7 +527,7 @@ $("deckload").addEventListener("click",async()=>{
   DECK={cards:out,only:true,imgs:DECK.imgs||{}};saveDeck();$("decktxt").value="";$("deckedit").open=false;rebuildDeck();
   if(miss.length)$("deckview").prepend(el("p","nota","Não reconheci: "+miss.join(", ")));
 });
-DATA.then(rebuildDeck);
+DATA.then(()=>{rebuildDeck();drawCol()});
 setMode(mode);
 }
 </script>
