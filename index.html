@@ -73,8 +73,13 @@ summary{cursor:pointer;min-height:36px;display:flex;align-items:center}
 .met b{color:var(--ink);font-weight:500;overflow-wrap:anywhere}
 .legal{font-size:12px;color:#7d8b8e;margin-top:18px}
 /* modo leitura */
-.read{position:absolute;inset:0;background:var(--bg);display:none;flex-direction:column}
-.read.on{display:flex}
+.read{position:absolute;inset:0;background:var(--bg);display:flex;flex-direction:column;visibility:hidden;opacity:0;transition:opacity .45s ease,visibility 0s linear .45s}
+.read.on{visibility:visible;opacity:1;transition:opacity .45s ease}
+.read .shot{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:blur(0);transform:scale(1);transition:filter .6s ease,transform .6s ease}
+.read.on .shot{filter:blur(14px) brightness(.35);transform:scale(1.06)}
+.read .body,.read .foot{position:relative;opacity:0;transform:translateY(28px);transition:opacity .4s ease .18s,transform .5s cubic-bezier(.2,.8,.2,1) .18s}
+.read.on .body,.read.on .foot{opacity:1;transform:none}
+.read .body{background:linear-gradient(#0b0e10cc,#0b0e10f2 30%)}
 .read .body{padding-top:calc(env(safe-area-inset-top) + 16px)}
 .read .nm{font-size:clamp(26px,8vw,34px)}
 .read .tx{--fs:20px}
@@ -88,7 +93,8 @@ summary{cursor:pointer;min-height:36px;display:flex;align-items:center}
 .pick{display:flex;gap:10px;justify-content:center;margin:0 0 20px;flex-wrap:wrap}
 .pick button{min-width:140px}
 .pick button[aria-pressed=true]{border-color:var(--acc);color:var(--acc)}
-@media(prefers-reduced-motion:reduce){.sheet{transition:none}}
+@media(prefers-reduced-motion:reduce){.sheet,.read,.read .body,.read .foot,.read .shot{transition:none}}
+.sheet:not(.open){touch-action:none}
 </style>
 </head>
 <body>
@@ -120,6 +126,7 @@ summary{cursor:pointer;min-height:36px;display:flex;align-items:center}
   </section>
 
   <section class="read" id="read" aria-label="Carta em modo leitura">
+    <canvas class="shot" id="shot" aria-hidden="true"></canvas>
     <div class="body"><div id="res2"></div></div>
     <div class="foot"><button id="lang2">Inglês</button><button class="pri" id="again">Ler outra carta</button></div>
   </section>
@@ -202,10 +209,11 @@ async function showCard(name,fromScan){
   shown=await info(name);showEn=false;render();
   hist=[name,...hist.filter(h=>h!==name)].slice(0,10);
   $("hist").replaceChildren(...hist.map(h=>{const b=el("button",null,(cache.get(h)||{}).pt||h);b.dataset.n=h;return b}));
-  if(mode==="c"){$("read").classList.add("on");$("read").querySelector(".body").scrollTop=0;setLive(false)}
+  if(mode==="c"){freeze();$("read").classList.add("on");$("read").querySelector(".body").scrollTop=0;setLive(false)}
   else if(!fromScan)openSheet(true);
   if(fromScan&&navigator.vibrate)navigator.vibrate(30);
 }
+function freeze(){const v=$("v"),c=$("shot");if(!v.videoWidth)return;c.width=v.videoWidth;c.height=v.videoHeight;c.getContext("2d").drawImage(v,0,0)}
 function setLive(on){live=on;$("pause").textContent=on?"❚❚":"▶";$("pause").setAttribute("aria-label",on?"Pausar leitura":"Continuar leitura");if(!on)state("ok",mode==="c"?"Leitura congelada":"Pausado");else{streak=0;last=null;state("","Procurando o nome da carta…")}}
 function setMode(m){mode=m;try{localStorage.setItem("modo",m)}catch(e){}
   document.querySelectorAll("[data-mode]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.mode===m)));
@@ -215,10 +223,20 @@ function setMode(m){mode=m;try{localStorage.setItem("modo",m)}catch(e){}
 /* painel: toque ou arraste */
 const sheet=$("sheet");let dragY=null,startT=0;
 function openSheet(o){sheet.classList.toggle("open",o)}
-$("handle").addEventListener("pointerdown",e=>{dragY=e.clientY;startT=sheet.classList.contains("open")?0:sheet.offsetHeight-150;sheet.classList.add("drag");$("handle").setPointerCapture(e.pointerId)});
-$("handle").addEventListener("pointermove",e=>{if(dragY==null)return;const y=Math.max(0,Math.min(sheet.offsetHeight-150,startT+e.clientY-dragY));sheet.style.transform=`translateY(${y}px)`});
-$("handle").addEventListener("pointerup",e=>{if(dragY==null)return;const dy=e.clientY-dragY;sheet.classList.remove("drag");sheet.style.transform="";
-  if(Math.abs(dy)<6)openSheet(!sheet.classList.contains("open"));else openSheet(dy<0);dragY=null});
+let moved=false,t0=0,onHandle=false;
+sheet.addEventListener("pointerdown",e=>{
+  const open=sheet.classList.contains("open");onHandle=!!e.target.closest("#handle");
+  if(open&&!onHandle&&$("sbody").scrollTop>0)return; // aberto e rolando o texto: deixa rolar
+  if(e.target.closest("input,button:not(#handle)")&&!onHandle)return;
+  dragY=e.clientY;t0=performance.now();moved=false;startT=open?0:sheet.offsetHeight-150});
+sheet.addEventListener("pointermove",e=>{if(dragY==null)return;const dy=e.clientY-dragY;
+  if(!moved){if(Math.abs(dy)<8)return;if(sheet.classList.contains("open")&&dy<0&&!onHandle){dragY=null;return}moved=true;sheet.classList.add("drag");try{sheet.setPointerCapture(e.pointerId)}catch(_){}}
+  e.preventDefault();const y=Math.max(0,Math.min(sheet.offsetHeight-150,startT+dy));sheet.style.transform=`translateY(${y}px)`});
+function endDrag(e){if(dragY==null)return;const dy=e.clientY-dragY,dt=performance.now()-t0;sheet.classList.remove("drag");sheet.style.transform="";
+  if(!moved){if(onHandle)openSheet(!sheet.classList.contains("open"));else if(!sheet.classList.contains("open"))openSheet(true)}
+  else{const fast=Math.abs(dy)/dt>.5;const total=sheet.offsetHeight-150;const pos=startT+dy;openSheet(fast?dy<0:pos<total/2)}
+  dragY=null;moved=false}
+sheet.addEventListener("pointerup",endDrag);sheet.addEventListener("pointercancel",endDrag);
 $("handle").addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();openSheet(!sheet.classList.contains("open"))}});
 async function loop(){
   if(!live||busy||!worker){requestAnimationFrame(loop);return}
