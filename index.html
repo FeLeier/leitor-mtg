@@ -13,7 +13,7 @@ body{padding-bottom:env(safe-area-inset-bottom)}
 .cam{position:relative;width:100%;height:58vh;max-height:560px;background:#000;overflow:hidden}
 video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .frame{position:absolute;left:50%;top:50%;width:var(--fw);aspect-ratio:63/88;transform:translate(-50%,-50%);border:2px dashed #fff8;border-radius:14px;box-shadow:0 0 0 100vmax #0007;transition:border-color .2s}
-.name{position:absolute;left:4%;right:24%;top:3.5%;height:8%;border:2px solid var(--acc);border-radius:6px}
+.name{position:absolute;left:-6%;right:-6%;top:-8%;height:34%;border:2px solid var(--acc);border-radius:8px;opacity:.55}
 .cam.ok .frame{border:2px solid var(--acc)}.cam.far .frame{border-color:var(--warn)}
 .st{position:absolute;left:0;right:0;bottom:12px;text-align:center}
 .st span{background:#000c;padding:6px 14px;border-radius:99px;font-weight:500}
@@ -43,7 +43,7 @@ button.pri{background:var(--acc);color:#04201b;border-color:var(--acc);font-weig
   <div class="st"><span id="st">Encaixe a carta na moldura</span></div>
   <div class="start" id="start"><div>
     <h1>Teste de leitura</h1>
-    <p>Aponte a câmera traseira para uma carta em inglês, com o nome dentro do retângulo verde. A carta deve preencher a moldura, a uns 15 a 25 cm do celular.</p>
+    <p>Aponte a câmera traseira para uma carta em inglês, com a parte de cima da carta dentro da faixa verde. Não precisa encaixar perfeito: perto da moldura, a uns 15 a 25 cm do celular, já basta.</p>
     <button class="pri" id="go">Abrir câmera</button>
     <p id="load" style="margin-top:14px"></p>
   </div></div>
@@ -106,15 +106,16 @@ async function loop(){
   if(vw){
     const s=Math.max(cb.width/vw,cb.height/vh),ox=(cb.width-vw*s)/2,oy=(cb.height-vh*s)/2;
     const sx=(fr.left-cb.left-ox)/s,sy=(fr.top-cb.top-oy)/s,sw=fr.width/s,sh=fr.height/s;
-    const cv=document.createElement("canvas");const sc=Math.min(3,Math.max(1,120/sh));cv.width=sw*sc;cv.height=sh*sc;
+    const cv=document.createElement("canvas");const sc=Math.min(2,Math.max(1,360/sh));cv.width=sw*sc;cv.height=sh*sc;
     const g=cv.getContext("2d");g.filter="grayscale(1) contrast(1.4)";g.drawImage(v,sx,sy,sw,sh,0,0,cv.width,cv.height);
     const t0=performance.now();
     try{
       const {data}=await worker.recognize(cv);
       times.push(Math.round(performance.now()-t0));if(times.length>20)times.shift();reads++;
-      const raw=data.text.trim().replace(/\s+/g," ");const m=best(raw);
-      metrics(raw,data.confidence,m);
-      if(m&&m.score>=.8&&data.confidence>=55){
+      let m=null,raw="",conf=null;for(const ln of (data.lines||[])){const t=ln.text.trim().replace(/\s+/g," ");if(t.length<3)continue;const b=best(t);if(b&&(!m||b.score>m.score)){m=b;raw=t;conf=ln.confidence}}
+      if(!raw)raw=data.text.trim().replace(/\s+/g," ").slice(0,60);
+      metrics(raw,conf,m);
+      if(m&&m.score>=.8&&conf>=50){
         streak=(last===m.name)?streak+1:1;last=m.name;
         if(streak>=2&&(!shown||shown.en!==m.name)){state("ok","Carta encontrada");shown=await info(m.name);render();if(navigator.vibrate)navigator.vibrate(30)}
         else if(streak>=2)state("ok","Carta encontrada");
@@ -134,7 +135,7 @@ $("go").addEventListener("click",async()=>{
     NAMES=j.data.map(n=>n.split(" // ")[0]);KEYS=NAMES.map(norm);
     $("load").textContent="Carregando leitor de texto (só na primeira vez demora)…";
     worker=await Tesseract.createWorker("eng");
-    await worker.setParameters({tessedit_pageseg_mode:"7",tessedit_char_whitelist:"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz,'- "});
+    await worker.setParameters({tessedit_pageseg_mode:"6",tessedit_char_whitelist:"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz,'- "});
     $("start").remove();state("","Encaixe a carta na moldura");metrics();loop();
   }catch(e){$("load").textContent="Não consegui abrir: "+e.message+". Confira a permissão da câmera no navegador.";$("go").disabled=false}
 });
