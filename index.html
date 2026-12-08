@@ -25,7 +25,7 @@ button{font:inherit;min-height:46px;padding:0 20px;border-radius:12px;border:1px
 button.pri{background:var(--acc);color:#04201b;border-color:var(--acc);font-weight:600}
 .res{padding:16px 18px}
 .src{display:inline-block;font-size:13px;font-weight:600;border-radius:99px;padding:3px 10px;background:#6ea8ff22;color:#9cc2ff}
-.src.impressa{background:#38e1c61f;color:var(--acc)}.src.nao,.src.fora{background:#ffb54722;color:var(--warn)}
+.src.impressa{background:#38e1c61f;color:var(--acc)}.src.nao,.src.fora,.src.ia{background:#ffb54722;color:var(--warn)}
 .nota{margin:10px 0 0;padding:10px 12px;border-radius:10px;background:#ff6b6b1c;color:#ffb3b3;font-size:15px}
 .deck{padding:0 18px 14px}.deck select{width:100%;min-height:46px;font:inherit;font-size:16px;color:var(--ink);background:#0f1416;border:1px solid var(--line);border-radius:12px;padding:0 10px}
 .res h2{font:700 24px/1.15 Cinzel,serif;margin:8px 0 2px}
@@ -39,13 +39,13 @@ button.pri{background:var(--acc);color:#04201b;border-color:var(--acc);font-weig
 </style>
 </head>
 <body>
-<div class="cam" id="cam" style="--fw:62%">
+<div class="cam" id="cam" style="--fw:46%">
   <video id="v" playsinline muted></video>
   <div class="frame"><div class="name"></div></div>
   <div class="st"><span id="st">Encaixe a carta na moldura</span></div>
   <div class="start" id="start"><div>
     <h1>Teste de leitura</h1>
-    <p>Aponte a câmera traseira para uma carta em inglês, com a parte de cima da carta dentro da faixa verde. Não precisa encaixar perfeito: perto da moldura, a uns 15 a 25 cm do celular, já basta.</p>
+    <p>Aponte a câmera traseira para uma carta em inglês, com a parte de cima da carta dentro da faixa verde. Não precisa encaixar perfeito: perto da moldura, a uns 20 a 35 cm do celular, já basta.</p>
     <button class="pri" id="go">Abrir câmera</button>
     <p id="load" style="margin-top:14px"></p>
   </div></div>
@@ -54,7 +54,7 @@ button.pri{background:var(--acc);color:#04201b;border-color:var(--acc);font-weig
 <div class="bar"><button id="pause">Pausar</button><button id="lang">Ver em inglês</button></div>
 <div class="deck"><select id="deck" aria-label="Ver carta do deck da Y'shtola"><option value="">Deck da Y'shtola: escolher carta sem câmera</option></select></div>
 <div class="met" id="met"></div>
-<p class="small">Versão de teste: lista de nomes e textos impressos vêm do Scryfall; as cartas do deck da Y'shtola e mais 13 de amostra trazem o texto do MTG Arena. Não é um produto oficial da Wizards of the Coast. Magic: The Gathering é marca da Wizards of the Coast LLC.</p>
+<p class="small">Versão de teste: lista de nomes e textos impressos vêm do Scryfall; as cartas do deck da Y'shtola trazem o texto do MTG Arena, o texto impresso em português ou, quando não existe nenhum dos dois, uma tradução por IA marcada como não oficial. Não é um produto oficial da Wizards of the Coast. Magic: The Gathering é marca da Wizards of the Coast LLC.</p>
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js"></script>
 <script>
 {
@@ -74,13 +74,16 @@ const ARENA={
 "Narset, Jeskai Waymaster":["Narset, Mestra dos Caminhos Jeskai","Criatura Lendária — Humano Monge","No início da sua etapa final, você pode descartar um card. Se fizer isso, compre uma quantidade de cards igual ao número de mágicas que você conjurou neste turno."]
 };
 const NOTE={
-"Prairie Stream":"Erro no Arena: o inglês diz que entra virado a menos que você controle DOIS OU MAIS terrenos básicos. O português diz \"dois outros terrenos básicos ou menos\", que é o contrário.",
-"Sunken Hollow":"Erro no Arena: o inglês diz que entra virado a menos que você controle DOIS OU MAIS terrenos básicos. O português diz \"dois outros terrenos básicos ou menos\", que é o contrário.",
-"Exsanguinate":"Tradução ambígua: você ganha a vida que os OPONENTES perderam, não a que \"você perdeu\".",
-"Tataru Taru":"Detalhe: a habilidade deveria ser \"Secretária dos Herdeiros\" (Tataru é mulher); o Arena escreveu \"Secretário\".",
-"Lingering Souls":"Detalhe de concordância: o certo seria \"fichas de criatura Espírito brancas\".",
-"Narset, Jeskai Waymaster":"Erro no Arena: o inglês diz descartar a MÃO inteira; o português diz descartar \"um card\"."
+"Prairie Stream":"Erro no Arena: a condição está invertida. Correção (texto impresso): \"entra no campo de batalha virado, a menos que você controle dois ou mais terrenos básicos\".",
+"Sunken Hollow":"Erro no Arena: a condição está invertida. Correção (texto impresso): \"entra no campo de batalha virado, a menos que você controle dois ou mais terrenos básicos\".",
+"Exsanguinate":"Tradução ambígua no Arena. Correção (texto impresso): \"Você ganha uma quantidade de pontos de vida igual aos pontos de vida perdidos dessa maneira.\"",
+"Tataru Taru":"Detalhe no Arena: a habilidade deveria ser \"Secretária dos Herdeiros\" (Tataru é mulher).",
+"Lingering Souls":"Detalhe no Arena. Texto impresso: \"Crie duas fichas de criatura branca 1/1 do tipo Espírito com voar.\"",
+"Narset, Jeskai Waymaster":"Erro no Arena. Correção: \"No início da sua etapa final, você pode descartar sua mão. Se fizer isso, compre uma quantidade de cards igual ao número de mágicas que você conjurou neste turno.\"",
+"Final Judgment":"Texto impresso antigo: hoje a regra diz \"Exile todas as criaturas\" (\"remover de jogo\" virou \"exilar\").",
+"Sunken Ruins":"Texto impresso antigo: hoje \"{T}: Adicione {C}\" e não existe mais \"reserva de mana\" no texto. O efeito é o mesmo."
 };
+let IA={},PRINT={};
 const DECK=["Alisaie Leveilleur","Alphinaud Leveilleur","Arcane Sanctum","Arcane Signet","Archaeomancer's Map","Archmage Emeritus","Ardbert, Warrior of Darkness","Ash Barrens","Astrologian's Planisphere","Authority of the Consuls","Baleful Strix","Bastion of Remembrance","Blue Mage's Cane","Champions from Beyond","Choked Estuary","Circle of Power","Cleansing Nova","Command Tower","Contaminated Aquifer","Coveted Jewel","Crux of Fate","Cut a Deal","Dancer's Chakrams","Darkwater Catacombs","Demolition Field","Desolate Mire","Dig Through Time","Drowned Catacomb","Emet-Selch of the Third Seat","Estinien Varlineau","Evolving Wilds","Exotic Orchard","Exsanguinate","Eye of Nidhogg","Fandaniel, Telophoroi Ascian","Fetid Heath","Final Judgment","G'raha Tia, Scion Reborn","Glacial Fortress","Hermes, Overseer of Elpis","Hildibrand Manderville","Hraesvelgr of the First Brood","Hypnotic Sprite","Idyllic Beachfront","Into the Story","Isolated Chapel","Krile Baldesion","Lethal Scheme","Lingering Souls","Lyse Hext","Murderous Rider","Observed Stasis","Papalymo Totolymo","Path of Ancestry","Port Town","Prairie Stream","Propaganda","Reaper's Scythe","Relic of Legends","Rite of Replication","Sage's Nouliths","Scavenger Grounds","Shineshadow Snarl","Skycloud Expanse","Snuff Out","Sol Ring","Sublime Epiphany","Summon: Good King Mog XII","Sunken Hollow","Sunken Ruins","Sunlit Marsh","Swords to Plowshares","Syphon Mind","Talisman of Dominance","Talisman of Hierarchy","Talisman of Progress","Tataru Taru","Temple of the False God","Thancred Waters","Thought Vessel","Tome of Legends","Torrential Gearhulk","Transpose","Underground River","Urianger Augurelt","Vindicate","Void Rend","White Auracite","Y'shtola, Night's Blessed"];
 const $=id=>document.getElementById(id);
 const norm=s=>s.toLowerCase().normalize("NFD").replace(/[^a-z0-9]/g,"");
@@ -97,14 +100,17 @@ async function info(name){
   if(cache.has(name))return cache.get(name);
   let d={en:name};
   try{const r=await fetch("https://api.scryfall.com/cards/named?exact="+encodeURIComponent(name));const j=await r.json();const f=j.card_faces?j.card_faces[0]:j;d.te=f.type_line;d.ten=f.oracle_text||""}catch(e){}
+  const P=PRINT[name]&&PRINT[name].pt;
   if(ARENA[name]){const a=ARENA[name];Object.assign(d,{pt:a[0],tp:a[1],tx:a[2],src:"arena"});if(a.length>3)d.back={en:a[3],pt:a[4],tp:a[5],tx:a[6]}}
+  else if(P){const f=P.faces;Object.assign(d,{pt:f[0].name,tp:f[0].type||"",tx:f[0].text||"",src:"impressa"});if(f[1])d.back={pt:f[1].name,tp:f[1].type||"",tx:f[1].text||""}}
+  else if(IA[name]){const a=IA[name];Object.assign(d,{pt:a[0],tp:a[1],tx:a[2],src:"ia"});if(a.length>3)d.back={en:a[3],pt:a[4],tp:a[5],tx:a[6]}}
   else{try{const r=await fetch("https://api.scryfall.com/cards/search?q="+encodeURIComponent('!"'+name+'" lang:pt')+"&unique=prints");if(r.ok){const j=await r.json();const c=j.data[0];const f=c.card_faces?c.card_faces[0]:c;if(f.printed_name){Object.assign(d,{pt:f.printed_name,tp:f.printed_type_line||"",tx:f.printed_text||"",src:"impressa"})}}}catch(e){}}
   if(!d.src)d.src=DECK.includes(name)?"fora":"nao";d.note=NOTE[name];
   cache.set(name,d);return d;
 }
 function render(){
   const d=shown,box=$("res");box.replaceChildren();if(!d)return;
-  const lab={arena:"Oficial · MTG Arena",impressa:"Oficial · impressa em PT",nao:"Sem tradução nesta versão de teste",fora:"Sem tradução oficial: carta não está no Arena"}[d.src];
+  const lab={arena:"Oficial · MTG Arena",impressa:"Oficial · impressa em PT",nao:"Sem tradução nesta versão de teste",fora:"Sem tradução oficial: carta não está no Arena",ia:"Tradução por IA · não oficial"}[d.src];
   box.append(el("span","src "+d.src,lab));
   const en=showEn||d.src==="nao"||d.src==="fora";
   box.append(el("h2",null,en?d.en:d.pt),el("div","en",en?(d.pt||""):d.en),el("div","ty",en?(d.te||""):d.tp));
@@ -120,7 +126,7 @@ async function loop(){
   if(vw){
     const s=Math.max(cb.width/vw,cb.height/vh),ox=(cb.width-vw*s)/2,oy=(cb.height-vh*s)/2;
     const sx=(fr.left-cb.left-ox)/s,sy=(fr.top-cb.top-oy)/s,sw=fr.width/s,sh=fr.height/s;
-    const cv=document.createElement("canvas");const sc=Math.min(2,Math.max(1,360/sh));cv.width=sw*sc;cv.height=sh*sc;
+    const cv=document.createElement("canvas");const sc=Math.min(3,Math.max(1,420/sh));cv.width=sw*sc;cv.height=sh*sc;
     const g=cv.getContext("2d");g.filter="grayscale(1) contrast(1.4)";g.drawImage(v,sx,sy,sw,sh,0,0,cv.width,cv.height);
     const t0=performance.now();
     try{
@@ -142,7 +148,7 @@ $("go").addEventListener("click",async()=>{
   $("go").disabled=true;
   try{
     $("load").textContent="Abrindo câmera…";
-    const stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment",width:{ideal:1280},height:{ideal:720}},audio:false});
+    const stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment",width:{ideal:1920},height:{ideal:1080}},audio:false});
     $("v").srcObject=stream;await $("v").play();
     $("load").textContent="Baixando lista de nomes do Scryfall…";
     const r=await fetch("https://api.scryfall.com/catalog/card-names");const j=await r.json();
@@ -154,6 +160,8 @@ $("go").addEventListener("click",async()=>{
   }catch(e){$("load").textContent="Não consegui abrir: "+e.message+". Confira a permissão da câmera no navegador.";$("go").disabled=false}
 });
 $("pause").addEventListener("click",()=>{live=!live;$("pause").textContent=live?"Pausar":"Continuar leitura";if(!live)state("ok","Pausado")});
+fetch("dados/ia_yshtola.json").then(r=>r.json()).then(j=>{IA=j}).catch(()=>{});
+fetch("dados/scryfall_yshtola.json").then(r=>r.json()).then(j=>{PRINT=j}).catch(()=>{});
 fetch("dados/yshtola.json").then(r=>r.json()).then(j=>{Object.assign(ARENA,j);$("deck").insertAdjacentHTML("beforeend",DECK.map(n=>`<option>${n.replace(/&/g,"&amp;").replace(/</g,"&lt;")}</option>`).join(""))}).catch(()=>{});
 $("deck").addEventListener("change",async e=>{const n=e.target.value;if(!n)return;if(live)$("pause").click();shown=await info(n);render();$("res").scrollIntoView({behavior:"smooth"})});
 $("lang").addEventListener("click",()=>{showEn=!showEn;$("lang").textContent=showEn?"Ver em português":"Ver em inglês";render()});
