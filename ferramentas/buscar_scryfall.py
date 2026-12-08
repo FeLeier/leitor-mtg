@@ -3,22 +3,23 @@ import json, time, urllib.request, urllib.parse, sys
 
 UA = {"User-Agent": "LeitorMTG/0.1", "Accept": "application/json"}
 
-def get(url, data=None):
-    req = urllib.request.Request(url, data=data, headers={**UA, **({"Content-Type": "application/json"} if data else {})})
-    try:
-        with urllib.request.urlopen(req) as r:
-            return json.load(r)
-    except urllib.error.HTTPError as e:
-        if e.code == 404:
-            return None
-        raise
-    finally:
-        time.sleep(0.12)
-
-def face_fields(c, prefix):
-    if "card_faces" in c:
-        return [{k: f.get(prefix + k if prefix else k, f.get(k)) for k in ("name", "type_line", "text" if prefix else "oracle_text")} for f in c["card_faces"]]
-    return [{k: c.get(prefix + k if prefix else k, c.get(k)) for k in ("name", "type_line", "text" if prefix else "oracle_text")}]
+def get(url, data=None, tries=5):
+    # Scryfall: no maximo ~2 pedidos por segundo nas buscas; espera e tenta de novo se pedir calma (429)
+    for t in range(tries):
+        req = urllib.request.Request(url, data=data, headers={**UA, **({"Content-Type": "application/json"} if data else {})})
+        try:
+            with urllib.request.urlopen(req) as r:
+                res = json.load(r)
+            time.sleep(0.6)
+            return res
+        except urllib.error.HTTPError as e:
+            if e.code == 404:
+                time.sleep(0.6)
+                return None
+            if e.code == 429 and t < tries - 1:
+                time.sleep(5 * (t + 1))
+                continue
+            raise
 
 names = [n.strip() for n in open(sys.argv[1], encoding="utf-8") if n.strip()]
 out = {}
