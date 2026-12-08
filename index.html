@@ -96,6 +96,13 @@ summary{cursor:pointer;min-height:36px;display:flex;align-items:center}
 .read .tx{--fs:20px}
 .read .foot{padding:12px 18px calc(env(safe-area-inset-bottom) + 14px);border-top:1px solid var(--line);display:flex;gap:10px;background:var(--panel)}
 .read .foot button{flex:1;min-height:52px;font-size:17px}
+.deckpg{position:absolute;inset:0;z-index:20;background:var(--bg);display:flex;flex-direction:column;visibility:hidden;opacity:0;transform:translateY(24px);transition:opacity .3s ease,transform .35s cubic-bezier(.2,.8,.2,1),visibility 0s linear .35s}
+.deckpg.on{visibility:visible;opacity:1;transform:none;transition:opacity .3s ease,transform .35s cubic-bezier(.2,.8,.2,1)}
+.deckpg header{display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top) + 12px) 16px 12px;border-bottom:1px solid var(--line)}
+.deckpg header h2{margin:0 auto 0 0;font:700 20px Cinzel,serif}
+.deckpg .body{flex:1;overflow:auto;padding:16px 16px calc(env(safe-area-inset-bottom) + 20px)}
+#deckbtn{padding:0 12px;background:#000a;border-color:#ffffff2a;font-size:14px;white-space:nowrap}
+#deckbtn b{color:var(--acc,#6fd3c1)}
 /* abertura */
 .start{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:24px;background:radial-gradient(120% 80% at 50% 30%,#163a35,var(--bg) 70%)}
 .start h2{font:700 32px/1.05 Cinzel,serif;margin:0 0 12px}
@@ -118,6 +125,7 @@ summary{cursor:pointer;min-height:36px;display:flex;align-items:center}
       <button data-mode="a" aria-pressed="true">Painel</button>
       <button data-mode="c" aria-pressed="false">Leitura</button>
     </div>
+    <button id="deckbtn" aria-label="Meu deck">Deck</button>
     <button class="icon" id="pause" aria-label="Pausar leitura">❚❚</button>
   </div>
   <div class="st"><span id="st">Procurando o nome da carta…</span></div>
@@ -131,15 +139,6 @@ summary{cursor:pointer;min-height:36px;display:flex;align-items:center}
       <div class="chips" id="hist"><span class="empty">Nenhuma ainda.</span></div>
       <div class="lbl">Buscar pelo nome</div>
       <div class="find"><input id="q" placeholder="Nome em inglês ou português" autocomplete="off" aria-label="Buscar carta pelo nome"><ul class="sug" id="sug"></ul></div>
-      <div class="lbl">Meu deck</div>
-      <div class="deckbox">
-        <div id="deckview"></div>
-        <details id="deckedit"><summary id="decksum">Importar lista do deck</summary>
-          <textarea id="decktxt" placeholder="Cole a lista aqui, uma carta por linha. Ex.: 1x Sol Ring"></textarea>
-          <div class="row"><button id="deckfile">Abrir arquivo .txt</button><button class="pri" id="deckload">Importar</button></div>
-          <input type="file" id="deckinput" accept=".txt,text/plain" hidden>
-        </details>
-      </div>
       <details><summary>Diagnóstico da leitura</summary><div class="met" id="met"></div></details>
       <p class="legal">Conteúdo de fã, não oficial, não aprovado nem endossado pela Wizards of the Coast. Magic: The Gathering é marca da Wizards of the Coast LLC. Dados de cartas: MTG Arena e Scryfall.</p>
     </div>
@@ -159,9 +158,25 @@ summary{cursor:pointer;min-height:36px;display:flex;align-items:center}
       <button data-mode="c" aria-pressed="false">Modo leitura</button>
     </div>
     <button class="pri" id="go">Abrir câmera</button>
+    <div style="margin-top:12px"><button id="deckbtn0">Meu deck</button></div>
     <p id="load" style="margin-top:16px"></p>
     <p id="cnt0" style="font-size:13px"></p>
   </div></div>
+
+  <section class="deckpg" id="deckpg" aria-label="Meu deck">
+    <header><h2>Meu deck</h2><button class="pri" id="deckclose">Pronto</button></header>
+    <div class="body">
+      <div class="deckbox">
+        <div id="deckview"></div>
+        <details id="deckedit"><summary id="decksum">Importar lista do deck</summary>
+          <textarea id="decktxt" placeholder="Cole a lista aqui, uma carta por linha. Ex.: 1x Sol Ring"></textarea>
+          <div class="row"><button id="deckfile">Abrir arquivo .txt</button><button class="pri" id="deckload">Importar</button></div>
+          <input type="file" id="deckinput" accept=".txt,text/plain" hidden>
+        </details>
+      </div>
+      <p class="deckinfo" style="margin-top:18px">Com um deck importado, a câmera procura só as cartas dele: lê mais rápido e erra menos. As imagens baixadas ficam no celular.</p>
+    </div>
+  </section>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js"></script>
 <script>
@@ -331,7 +346,8 @@ const DATA=Promise.all([getj("dados/arena_pt.json"),getj("dados/impressas_pt.jso
   if(!NAMES.length){NAMES=[...new Set([...Object.keys(ARENA),...Object.keys(PRINT),...Object.keys(IA)])];KEYS=NAMES.map(norm)}
   const c=$("cnt0");if(c)c.textContent=`Banco no celular: ${(Object.keys(ARENA).length+Object.keys(PRINT).length).toLocaleString("pt-BR")} cartas em português.`;
 });
-if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+if("serviceWorker" in navigator){const had=!!navigator.serviceWorker.controller;navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>r.update()).catch(()=>{});
+  let done=false;navigator.serviceWorker.addEventListener("controllerchange",()=>{if(had&&!done&&$("start")){done=true;location.reload()}})}
 
 /* ===== Meu deck ===== */
 let DECK={cards:[],only:true,imgs:{}};try{DECK=Object.assign(DECK,JSON.parse(localStorage.getItem("deck")||"{}"))}catch(e){}
@@ -353,7 +369,10 @@ function parseDeck(txt){
   }
   return {out,miss};
 }
-function drawDeck(){
+function deckLabel(){const n=DECK.cards.length;const b=$("deckbtn");if(b)b.innerHTML=n?(deckOn()?"Deck <b>"+n+"</b>":"Deck "+n):"Deck"}
+function openDeck(o){if(o&&!DECK.cards.length)$("deckedit").open=true;$("deckpg").classList.toggle("on",o)}
+$("deckbtn").onclick=()=>openDeck(true);$("deckbtn0").onclick=()=>openDeck(true);$("deckclose").onclick=()=>openDeck(false);
+function drawDeck(){deckLabel();
   const v=$("deckview");v.replaceChildren();
   if(!DECK.cards.length){v.append(el("p","deckinfo","Nenhum deck importado. Com um deck, a leitura fica mais rápida e precisa."));$("decksum").textContent="Importar lista do deck";return}
   const have=DECK.cards.filter(c=>DECK.imgs[c.n]).length;
