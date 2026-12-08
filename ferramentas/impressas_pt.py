@@ -13,7 +13,7 @@ link = meta.get("download_uri") or next(v for k, v in meta.items() if isinstance
 time.sleep(0.2)
 out = {}
 with urllib.request.urlopen(urllib.request.Request(link, headers={**UA, "Accept-Encoding": "gzip"})) as resp:
-    r = gzip.GzipFile(fileobj=resp) if resp.headers.get("Content-Encoding") == "gzip" else resp
+    r = gzip.GzipFile(fileobj=resp) if (link.endswith(".gz") or resp.headers.get("Content-Encoding") == "gzip") else resp
     for raw in r:
         line = raw.decode("utf-8").strip().rstrip(",")
         if not line.startswith("{") or '"lang":"pt"' not in line.replace(" ", ""):
