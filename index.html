@@ -72,6 +72,17 @@ summary{cursor:pointer;min-height:36px;display:flex;align-items:center}
 .met{display:grid;grid-template-columns:auto 1fr;gap:4px 12px}
 .met b{color:var(--ink);font-weight:500;overflow-wrap:anywhere}
 .legal{font-size:12px;color:#7d8b8e;margin-top:18px}
+.deckbox textarea{width:100%;min-height:120px;border-radius:12px;border:1px solid var(--line);background:#0c1113;color:var(--ink);font:15px/1.4 Inter,system-ui,sans-serif;padding:10px 12px;resize:vertical}
+.deckbox .row button{flex:1 1 140px}
+.deckinfo{font-size:14px;color:var(--mute);margin:8px 0 0}
+.tog{display:flex;align-items:center;gap:10px;min-height:44px;font-size:15px}
+.tog input{width:22px;height:22px;accent-color:var(--acc)}
+.bar2{height:6px;border-radius:9px;background:#ffffff1a;overflow:hidden;margin-top:8px}.bar2 i{display:block;height:100%;width:0;background:var(--acc);transition:width .2s}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:10px}
+.grid button{text-align:left;min-height:52px;padding:6px 10px;font-size:14px;line-height:1.25}
+.grid button small{display:block;color:var(--mute);font-size:12px}
+.cardimg{display:block;width:min(100%,300px);aspect-ratio:488/680;border-radius:4.75%/3.5%;margin:12px auto 4px;background:#0c1113;object-fit:cover}
+.pill{display:inline-block;font-size:12px;font-weight:600;color:var(--acc);background:#38e1c61a;border-radius:99px;padding:2px 9px;margin-left:6px;vertical-align:2px}
 /* modo leitura */
 .read{position:absolute;inset:0;background:var(--bg);display:flex;flex-direction:column;visibility:hidden;opacity:0;transition:opacity .45s ease,visibility 0s linear .45s}
 .read.on{visibility:visible;opacity:1;transition:opacity .45s ease}
@@ -120,6 +131,15 @@ summary{cursor:pointer;min-height:36px;display:flex;align-items:center}
       <div class="chips" id="hist"><span class="empty">Nenhuma ainda.</span></div>
       <div class="lbl">Buscar pelo nome</div>
       <div class="find"><input id="q" placeholder="Nome em inglês ou português" autocomplete="off" aria-label="Buscar carta pelo nome"><ul class="sug" id="sug"></ul></div>
+      <div class="lbl">Meu deck</div>
+      <div class="deckbox">
+        <div id="deckview"></div>
+        <details id="deckedit"><summary id="decksum">Importar lista do deck</summary>
+          <textarea id="decktxt" placeholder="Cole a lista aqui, uma carta por linha. Ex.: 1x Sol Ring"></textarea>
+          <div class="row"><button id="deckfile">Abrir arquivo .txt</button><button class="pri" id="deckload">Importar</button></div>
+          <input type="file" id="deckinput" accept=".txt,text/plain" hidden>
+        </details>
+      </div>
       <details><summary>Diagnóstico da leitura</summary><div class="met" id="met"></div></details>
       <p class="legal">Conteúdo de fã, não oficial, não aprovado nem endossado pela Wizards of the Coast. Magic: The Gathering é marca da Wizards of the Coast LLC. Dados de cartas: MTG Arena e Scryfall.</p>
     </div>
@@ -178,7 +198,8 @@ let pass=0,lastT=0,NAMES=[],KEYS=[],worker=null,live=true,busy=false,times=[],re
 let mode="a";try{mode=localStorage.getItem("modo")||"a"}catch(e){}
 const cache=new Map();
 function lev(a,b){if(Math.abs(a.length-b.length)>4)return 99;const m=a.length,n=b.length;let p=Array(n+1).fill(0).map((_,j)=>j);for(let i=1;i<=m;i++){const q=[i];for(let j=1;j<=n;j++)q[j]=Math.min(p[j]+1,q[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=q}return p[n]}
-function best(t){const k=norm(t);if(k.length<3)return null;let bi=-1,bd=99;for(let i=0;i<KEYS.length;i++){const d=lev(k,KEYS[i]);if(d<bd){bd=d;bi=i;if(!d)break}}if(bi<0)return null;return{name:NAMES[bi],score:1-bd/Math.max(k.length,KEYS[bi].length)}}
+function best(t,N=AN(),K=AK()){const k=norm(t);if(k.length<3)return null;let bi=-1,bd=99;for(let i=0;i<K.length;i++){const d=lev(k,K[i]);if(d<bd){bd=d;bi=i;if(!d)break}}if(bi<0)return null;return{name:N[bi],score:1-bd/Math.max(k.length,K[bi].length)}}
+const AN=()=>deckOn()?DECKN:NAMES,AK=()=>deckOn()?DECKK:KEYS;
 function state(c,m){$("app").classList.toggle("ok",c==="ok");$("st").textContent=m}
 function el(tag,cls,txt){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
 function rich(text){const p=el("div","tx");for(const para of String(text||"").split("\n")){const q=el("p");for(const part of para.split(/(\{[^}]+\})/)){const m=part.match(/^\{([^}]+)\}$/);if(m){const s=el("span","m "+m[1].replace(/[^A-Z]/g,"").slice(0,1),m[1]==="T"?"↷":m[1]);q.append(s)}else if(part)q.append(document.createTextNode(part))}p.append(q)}return p}
@@ -198,11 +219,12 @@ const LAB={arena:"Oficial · MTG Arena",impressa:"Oficial · impressa em PT",ia:
 function fill(box){
   const d=shown;box.replaceChildren();if(!d)return;
   const en=showEn||d.src==="nao";
-  box.append(el("span","src "+d.src,LAB[d.src]),el("div","nm",en?d.en:d.pt),el("div","en",en?(d.src==="nao"?"":d.pt):d.en),el("div","ty",en?(d.te||""):d.tp));
+  const tag=el("span","src "+d.src,LAB[d.src]);box.append(tag);if(DECK.cards&&DECK.cards.some(c=>c.n===d.en))box.append(el("span","pill","no deck"));box.append(el("div","nm",en?d.en:d.pt),el("div","en",en?(d.src==="nao"?"":d.pt):d.en),el("div","ty",en?(d.te||""):d.tp));
   if(en&&!d.ten)box.append(el("p","empty","O texto em inglês precisa de internet."));
   box.append(rich(en?(d.ten||""):d.tx));
   if(d.back&&!en){box.append(el("div","ty",d.back.pt+" · "+d.back.tp),rich(d.back.tx))}
   if(d.note)box.append(el("p","nota",d.note));
+  const img=el("img","cardimg");img.alt="";img.hidden=true;box.append(img);cardImage(d.en).then(u=>{if(u&&shown===d){img.src=u;img.alt="Imagem da carta "+d.en;img.hidden=false}});
 }
 function render(){fill($("res"));fill($("res2"));const t=showEn?"Ver em português":"Ver em inglês";$("lang").textContent=t;$("lang2").textContent=showEn?"Português":"Inglês"}
 async function showCard(name,fromScan){
@@ -255,7 +277,7 @@ async function loop(){
     try{
       const {data}=await worker.recognize(cv);
       times.push(Math.round(performance.now()-t0));if(times.length>20)times.shift();reads++;
-      let m=null,raw="",conf=null;for(const ln of (data.lines||[])){const t=ln.text.trim().replace(/\s+/g," ");if(norm(t).length<4)continue;const b=best(t);if(!b)continue;const need=norm(t).length<=6?.95:.85;if(b.score<need)continue;if(!m||b.score>m.score+.03||(Math.abs(b.score-m.score)<=.03&&ln.bbox.y0<m.y)){m=b;m.y=ln.bbox.y0;raw=t;conf=ln.confidence}}
+      let m=null,raw="",conf=null;for(const ln of (data.lines||[])){const t=ln.text.trim().replace(/\s+/g," ");if(norm(t).length<4)continue;const b=best(t);if(!b)continue;const need=deckOn()?(norm(t).length<=6?.9:.75):(norm(t).length<=6?.95:.85);if(b.score<need)continue;if(!m||b.score>m.score+.03||(Math.abs(b.score-m.score)<=.03&&ln.bbox.y0<m.y)){m=b;m.y=ln.bbox.y0;raw=t;conf=ln.confidence}}
       if(!raw)raw=data.text.trim().replace(/\s+/g," ").slice(0,60);
       metrics(raw,conf,m);
       if(live&&m&&conf>=50){
@@ -310,6 +332,81 @@ const DATA=Promise.all([getj("dados/arena_pt.json"),getj("dados/impressas_pt.jso
   const c=$("cnt0");if(c)c.textContent=`Banco no celular: ${(Object.keys(ARENA).length+Object.keys(PRINT).length).toLocaleString("pt-BR")} cartas em português.`;
 });
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+
+/* ===== Meu deck ===== */
+let DECK={cards:[],only:true,imgs:{}};try{DECK=Object.assign(DECK,JSON.parse(localStorage.getItem("deck")||"{}"))}catch(e){}
+let DECKN=[],DECKK=[];
+const BASIC=new Set(["plains","island","swamp","mountain","forest","wastes"]);
+const deckOn=()=>DECK.only&&DECKN.length>0;
+function saveDeck(){try{localStorage.setItem("deck",JSON.stringify(DECK))}catch(e){}}
+function rebuildDeck(){DECKN=DECK.cards.map(c=>c.n);DECKK=DECKN.map(norm);drawDeck()}
+function parseDeck(txt){
+  const out=[],miss=[];
+  for(let line of txt.split(/\r?\n/)){
+    line=line.trim();if(!line||/^(deck|sideboard|commander|maybeboard|\/\/|#)/i.test(line))continue;
+    const m=line.match(/^(\d+)\s*x?\s+(.+)$/i);let q=1,n=line;if(m){q=+m[1];n=m[2]}
+    n=n.replace(/\s+\([A-Z0-9]{2,6}\)\s*[\w-]*\s*$/i,"").replace(/\s+\*[A-Z]\*$/,"").split(" // ")[0].trim();
+    if(BASIC.has(norm(n)))continue;
+    let name=NAMES.find(x=>norm(x)===norm(n));
+    if(!name){const b=best(n,NAMES,KEYS);if(b&&b.score>=.85)name=b.name}
+    if(name){const ex=out.find(c=>c.n===name);if(ex)ex.q+=q;else out.push({n:name,q})}else miss.push(n);
+  }
+  return {out,miss};
+}
+function drawDeck(){
+  const v=$("deckview");v.replaceChildren();
+  if(!DECK.cards.length){v.append(el("p","deckinfo","Nenhum deck importado. Com um deck, a leitura fica mais rápida e precisa."));$("decksum").textContent="Importar lista do deck";return}
+  const have=DECK.cards.filter(c=>DECK.imgs[c.n]).length;
+  v.append(el("p","deckinfo",`${DECK.cards.length} cartas no deck · imagens no celular: ${have} de ${DECK.cards.length}`));
+  const t=el("label","tog");const cb=el("input");cb.type="checkbox";cb.checked=DECK.only;cb.addEventListener("change",()=>{DECK.only=cb.checked;saveDeck();streak=0;last=null});
+  t.append(cb,document.createTextNode("Ler só cartas deste deck"));v.append(t);
+  const row=el("div","row");const dl=el("button","pri",have<DECK.cards.length?"Baixar imagens do deck":"Imagens baixadas ✓");dl.id="dlbtn";
+  const clr=el("button",null,"Remover deck");row.append(dl,clr);v.append(row);
+  const bar=el("div","bar2");bar.append(el("i"));bar.hidden=true;bar.id="dlbar";v.append(bar);
+  dl.addEventListener("click",downloadImages);
+  clr.addEventListener("click",async()=>{DECK={cards:[],only:true,imgs:{}};saveDeck();try{await caches.delete("leitor-imagens")}catch(e){}rebuildDeck()});
+  const g=el("div","grid");
+  for(const c of [...DECK.cards].sort((a,b)=>a.n.localeCompare(b.n))){const pt=(ARENA[c.n]&&ARENA[c.n][0])||(PRINT[c.n]&&PRINT[c.n].pt.faces[0].name)||(IA[c.n]&&IA[c.n][0])||"";const b=el("button");b.dataset.n=c.n;b.append(document.createTextNode(pt||c.n));if(pt&&pt!==c.n)b.append(el("small",null,c.n));g.append(b)}
+  g.addEventListener("click",e=>{const b=e.target.closest("button[data-n]");if(b){setLive(false);showCard(b.dataset.n)}});
+  v.append(g);$("decksum").textContent="Trocar o deck";
+}
+async function downloadImages(){
+  const btn=$("dlbtn"),bar=$("dlbar");btn.disabled=true;bar.hidden=false;
+  const todo=DECK.cards.map(c=>c.n);let done=0;const total=todo.length;
+  try{
+    const cache=await caches.open("leitor-imagens");
+    for(let i=0;i<todo.length;i+=70){
+      const r=await fetch("https://api.scryfall.com/cards/collection",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({identifiers:todo.slice(i,i+70).map(name=>({name}))})});
+      const j=await r.json();
+      for(const c of j.data||[]){
+        const u=(c.image_uris||(c.card_faces&&c.card_faces[0].image_uris)||{}).normal;const n=c.name.split(" // ")[0];
+        if(u){try{if(!(await cache.match(u))){const ir=await fetch(u);if(ir.ok)await cache.put(u,ir)}DECK.imgs[n]=u}catch(e){}}
+        done++;bar.firstChild.style.width=Math.round(done/total*100)+"%";btn.textContent=`Baixando… ${done} de ${total}`;
+        await new Promise(r=>setTimeout(r,60));
+      }
+      await new Promise(r=>setTimeout(r,150));
+    }
+    saveDeck();
+  }catch(e){btn.textContent="Falhou. Precisa de internet. Tentar de novo";btn.disabled=false;return}
+  rebuildDeck();
+}
+const imgURL=new Map();
+async function cardImage(name){
+  if(imgURL.has(name))return imgURL.get(name);
+  const u=DECK.imgs&&DECK.imgs[name];let out=null;
+  if(u){try{const hit=await caches.match(u);if(hit){out=URL.createObjectURL(await hit.blob())}}catch(e){}if(!out&&navigator.onLine)out=u}
+  if(out)imgURL.set(name,out);return out;
+}
+$("deckfile").addEventListener("click",()=>$("deckinput").click());
+$("deckinput").addEventListener("change",async e=>{const f=e.target.files[0];if(f)$("decktxt").value=await f.text()});
+$("deckload").addEventListener("click",async()=>{
+  await DATA;if(!NAMES.length){NAMES=[...new Set([...Object.keys(ARENA),...Object.keys(PRINT),...Object.keys(IA)])];KEYS=NAMES.map(norm)}
+  const {out,miss}=parseDeck($("decktxt").value);
+  if(!out.length){$("deckview").replaceChildren(el("p","nota","Não reconheci nenhuma carta. Confira se é uma carta por linha, como \"1x Sol Ring\"."));return}
+  DECK={cards:out,only:true,imgs:DECK.imgs||{}};saveDeck();$("decktxt").value="";$("deckedit").open=false;rebuildDeck();
+  if(miss.length)$("deckview").prepend(el("p","nota","Não reconheci: "+miss.join(", ")));
+});
+DATA.then(rebuildDeck);
 setMode(mode);
 }
 </script>
