@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Leitor MTG · teste de câmera</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0c0f11;--panel:#151a1d;--line:#263036;--ink:#eef2f1;--mute:#93a3a6;--acc:#38e1c6;--warn:#ffb547}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif}
+body{padding-bottom:env(safe-area-inset-bottom)}
+.cam{position:relative;width:100%;height:58vh;max-height:560px;background:#000;overflow:hidden}
+video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.frame{position:absolute;left:50%;top:50%;width:var(--fw);aspect-ratio:63/88;transform:translate(-50%,-50%);border:2px dashed #fff8;border-radius:14px;box-shadow:0 0 0 100vmax #0007;transition:border-color .2s}
+.name{position:absolute;left:4%;right:24%;top:3.5%;height:8%;border:2px solid var(--acc);border-radius:6px}
+.cam.ok .frame{border:2px solid var(--acc)}.cam.far .frame{border-color:var(--warn)}
+.st{position:absolute;left:0;right:0;bottom:12px;text-align:center}
+.st span{background:#000c;padding:6px 14px;border-radius:99px;font-weight:500}
+.cam.ok .st span{color:var(--acc)}.cam.far .st span{color:var(--warn)}
+.start{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:24px;background:#0c0f11}
+.start h1{font:700 26px Cinzel,serif;margin:0 0 10px}
+.start p{color:var(--mute);max-width:32em;margin:0 auto 18px}
+button{font:inherit;min-height:46px;padding:0 20px;border-radius:12px;border:1px solid var(--line);background:#1d2428;color:var(--ink);cursor:pointer}
+button.pri{background:var(--acc);color:#04201b;border-color:var(--acc);font-weight:600}
+.res{padding:16px 18px}
+.src{display:inline-block;font-size:13px;font-weight:600;border-radius:99px;padding:3px 10px;background:#6ea8ff22;color:#9cc2ff}
+.src.impressa{background:#38e1c61f;color:var(--acc)}.src.nao{background:#ffb54722;color:var(--warn)}
+.res h2{font:700 24px/1.15 Cinzel,serif;margin:8px 0 2px}
+.en{color:var(--mute);font-size:14px}
+.ty{margin:10px 0;padding:6px 0;border-block:1px solid var(--line);font-weight:500}
+.tx p{margin:0 0 8px;white-space:pre-line}
+.bar{display:flex;gap:10px;padding:0 18px 12px;flex-wrap:wrap}
+.met{margin:0 18px 18px;padding:12px;border:1px solid var(--line);border-radius:12px;font-size:14px;color:var(--mute);display:grid;grid-template-columns:auto 1fr;gap:4px 12px}
+.met b{color:var(--ink);font-weight:500;overflow-wrap:anywhere}
+.small{font-size:13px;color:var(--mute);padding:0 18px 24px}
+</style>
+</head>
+<body>
+<div class="cam" id="cam" style="--fw:62%">
+  <video id="v" playsinline muted></video>
+  <div class="frame"><div class="name"></div></div>
+  <div class="st"><span id="st">Encaixe a carta na moldura</span></div>
+  <div class="start" id="start"><div>
+    <h1>Teste de leitura</h1>
+    <p>Aponte a câmera traseira para uma carta em inglês, com o nome dentro do retângulo verde. A carta deve preencher a moldura, a uns 15 a 25 cm do celular.</p>
+    <button class="pri" id="go">Abrir câmera</button>
+    <p id="load" style="margin-top:14px"></p>
+  </div></div>
+</div>
+<section class="res" id="res" aria-live="polite"></section>
+<div class="bar"><button id="pause">Pausar</button><button id="lang">Ver em inglês</button></div>
+<div class="met" id="met"></div>
+<p class="small">Versão de teste: lista de nomes e textos impressos vêm do Scryfall; 13 cartas trazem o texto do MTG Arena. Não é um produto oficial da Wizards of the Coast. Magic: The Gathering é marca da Wizards of the Coast LLC.</p>
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js"></script>
+<script>
+{
+const ARENA={
+"Lightning Bolt":["Raio","Mágica Instantânea","Raio causa 3 pontos de dano a qualquer alvo."],
+"Llanowar Elves":["Elfos de Llanowar","Criatura — Elfo Druida","{T}: Adicione {G}."],
+"Counterspell":["Contramágica","Mágica Instantânea","Anule a mágica alvo."],
+"Impostor Syndrome":["Síndrome do Impostor","Encantamento","Toda vez que uma criatura não ficha que você controla causar dano de combate a um jogador, crie uma ficha que seja uma cópia dela, exceto por não ser lendária."],
+"Lwaxana Troi, Charming Guest":["Lwaxana Troi, Convidada Encantadora","Criatura Lendária — Betazoide Conselheiro","Você pode escolher não desvirar Lwaxana Troi durante sua etapa de desvirar.\n{2}, {T}: Escolha outra criatura alvo que você controla. Enquanto Lwaxana Troi permanecer virada, se uma habilidade desencadeada daquela criatura for desencadeada, aquela habilidade será desencadeada uma vez adicional."],
+"Twilight Diviner":["Adivinha do Crepúsculo","Criatura — Elfo Clérigo","Quando esta criatura entrar, use vigiar 2.\nToda vez que uma ou mais outras criaturas que você controla entrarem, se elas entraram ou foram conjuradas vindas um cemitério, crie uma ficha que é uma cópia de uma delas. Esta habilidade é desencadeada apenas uma vez a cada turno."],
+"Turtle Van":["Furgão das Tartarugas","Artefato — Veículo","Toda vez que este Veículo atacar, coloque um marcador +1/+1 na criatura alvo que o tripulou neste turno. Em seguida, se aquela criatura é Mutante, Ninja ou Tartaruga, dobre o número de marcadores +1/+1 nela.\nTripular 1"],
+"Ardyn, the Usurper":["Ardyn, o Usurpador","Criatura Lendária — Ancião Humano Nobre","Os Demônios que você controla têm ameaçar, vínculo com a vida e ímpeto.\nFlagelo das Estrelas — No início do combate no seu turno, exile até um card de criatura alvo de um cemitério. Se você exilou um card dessa forma, crie uma ficha que seja uma cópia daquele card, com a exceção de ser um Demônio preto 5/5."],
+"Terrasymbiosis":["Terrassimbiose","Encantamento","Toda vez que você coloca um ou mais marcadores +1/+1 em uma criatura que você controla, você pode comprar aquela quantidade de cards. Faça isso apenas uma vez por turno."],
+"Spider-Punk":["Punk-Aranha","Criatura Lendária — Aranha Humano Herói","Tumulto\nAs outras Aranhas que você controla têm tumulto.\nMágicas e habilidades não podem ser anuladas.\nNenhum dano pode ser prevenido."],
+"Kinbinding":["Vinculação da Estirpe","Encantamento","As criaturas que você controla recebem +X/+X, sendo X o número de criaturas que entraram no campo de batalha sob seu controle neste turno.\nNo início do combate no seu turno, crie uma ficha de criatura Kithkin verde e branca 1/1."],
+"Golbez, Crystal Collector":["Golbez, Colecionador de Cristais","Criatura Lendária — Humano Mago","Toda vez que um artefato que você controla entrar, use vigiar 1.\nNo início de sua etapa final, se você controlar quatro ou mais artefatos, devolva à sua mão o card de criatura alvo de seu cemitério. Em seguida, se você controla oito ou mais artefatos, cada oponente perde uma quantidade de pontos de vida igual ao poder daquele card."],
+"Narset, Jeskai Waymaster":["Narset, Mestra dos Caminhos Jeskai","Criatura Lendária — Humano Monge","No início da sua etapa final, você pode descartar um card. Se fizer isso, compre uma quantidade de cards igual ao número de mágicas que você conjurou neste turno."]
+};
+const $=id=>document.getElementById(id);
+const norm=s=>s.toLowerCase().normalize("NFD").replace(/[^a-z0-9]/g,"");
+let NAMES=[],KEYS=[],worker=null,live=true,busy=false,times=[],reads=0,last=null,streak=0,shown=null,showEn=false;
+const cache=new Map();
+function lev(a,b){if(Math.abs(a.length-b.length)>4)return 99;const m=a.length,n=b.length;let p=Array(n+1).fill(0).map((_,j)=>j);for(let i=1;i<=m;i++){const q=[i];for(let j=1;j<=n;j++)q[j]=Math.min(p[j]+1,q[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=q}return p[n]}
+function best(t){const k=norm(t);if(k.length<3)return null;let bi=-1,bd=99;for(let i=0;i<KEYS.length;i++){const d=lev(k,KEYS[i]);if(d<bd){bd=d;bi=i;if(!d)break}}if(bi<0)return null;return{name:NAMES[bi],score:1-bd/Math.max(k.length,KEYS[bi].length)}}
+function state(c,m){$("cam").classList.remove("ok","far");if(c)$("cam").classList.add(c);$("st").textContent=m}
+function metrics(raw,conf,m){const avg=times.length?Math.round(times.reduce((a,b)=>a+b,0)/times.length):0;
+  $("met").innerHTML=[["Leituras",reads],["Tempo da última",(times.at(-1)||0)+" ms"],["Tempo médio",avg+" ms"],["Texto lido",raw||"…"],["Confiança OCR",conf==null?"…":Math.round(conf)+"%"],["Melhor nome",m?m.name+" ("+Math.round(m.score*100)+"%)":"…"]]
+  .map(([a,b])=>`<span>${a}</span><b></b>`).join("");[...$("met").querySelectorAll("b")].forEach((el,i)=>el.textContent=[reads,(times.at(-1)||0)+" ms",avg+" ms",raw||"…",conf==null?"…":Math.round(conf)+"%",m?m.name+" ("+Math.round(m.score*100)+"%)":"…"][i])}
+function el(tag,cls,txt){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
+async function info(name){
+  if(cache.has(name))return cache.get(name);
+  let d={en:name};
+  try{const r=await fetch("https://api.scryfall.com/cards/named?exact="+encodeURIComponent(name));const j=await r.json();const f=j.card_faces?j.card_faces[0]:j;d.te=f.type_line;d.ten=f.oracle_text||""}catch(e){}
+  if(ARENA[name]){const a=ARENA[name];Object.assign(d,{pt:a[0],tp:a[1],tx:a[2],src:"arena"})}
+  else{try{const r=await fetch("https://api.scryfall.com/cards/search?q="+encodeURIComponent('!"'+name+'" lang:pt')+"&unique=prints");if(r.ok){const j=await r.json();const c=j.data[0];const f=c.card_faces?c.card_faces[0]:c;if(f.printed_name){Object.assign(d,{pt:f.printed_name,tp:f.printed_type_line||"",tx:f.printed_text||"",src:"impressa"})}}}catch(e){}}
+  if(!d.src)d.src="nao";
+  cache.set(name,d);return d;
+}
+function render(){
+  const d=shown,box=$("res");box.replaceChildren();if(!d)return;
+  const lab={arena:"Oficial · MTG Arena",impressa:"Oficial · impressa em PT",nao:"Sem tradução nesta versão de teste"}[d.src];
+  box.append(el("span","src "+d.src,lab));
+  const en=showEn||d.src==="nao";
+  box.append(el("h2",null,en?d.en:d.pt),el("div","en",en?(d.pt||""):d.en),el("div","ty",en?(d.te||""):d.tp));
+  const tx=el("div","tx");tx.append(el("p",null,en?(d.ten||""):d.tx));box.append(tx);
+}
+async function loop(){
+  if(!live||busy||!worker){requestAnimationFrame(loop);return}
+  busy=true;
+  const v=$("v"),fr=document.querySelector(".name").getBoundingClientRect(),cb=$("cam").getBoundingClientRect();
+  const vw=v.videoWidth,vh=v.videoHeight;
+  if(vw){
+    const s=Math.max(cb.width/vw,cb.height/vh),ox=(cb.width-vw*s)/2,oy=(cb.height-vh*s)/2;
+    const sx=(fr.left-cb.left-ox)/s,sy=(fr.top-cb.top-oy)/s,sw=fr.width/s,sh=fr.height/s;
+    const cv=document.createElement("canvas");const sc=Math.min(3,Math.max(1,120/sh));cv.width=sw*sc;cv.height=sh*sc;
+    const g=cv.getContext("2d");g.filter="grayscale(1) contrast(1.4)";g.drawImage(v,sx,sy,sw,sh,0,0,cv.width,cv.height);
+    const t0=performance.now();
+    try{
+      const {data}=await worker.recognize(cv);
+      times.push(Math.round(performance.now()-t0));if(times.length>20)times.shift();reads++;
+      const raw=data.text.trim().replace(/\s+/g," ");const m=best(raw);
+      metrics(raw,data.confidence,m);
+      if(m&&m.score>=.8&&data.confidence>=55){
+        streak=(last===m.name)?streak+1:1;last=m.name;
+        if(streak>=2&&(!shown||shown.en!==m.name)){state("ok","Carta encontrada");shown=await info(m.name);render();if(navigator.vibrate)navigator.vibrate(30)}
+        else if(streak>=2)state("ok","Carta encontrada");
+      }else{streak=0;last=null;state("far",raw.length<3?"Encaixe a carta na moldura":"Aproxime a carta")}
+    }catch(e){state("far","Erro na leitura")}
+  }
+  busy=false;requestAnimationFrame(loop);
+}
+$("go").addEventListener("click",async()=>{
+  $("go").disabled=true;
+  try{
+    $("load").textContent="Abrindo câmera…";
+    const stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment",width:{ideal:1280},height:{ideal:720}},audio:false});
+    $("v").srcObject=stream;await $("v").play();
+    $("load").textContent="Baixando lista de nomes do Scryfall…";
+    const r=await fetch("https://api.scryfall.com/catalog/card-names");const j=await r.json();
+    NAMES=j.data.map(n=>n.split(" // ")[0]);KEYS=NAMES.map(norm);
+    $("load").textContent="Carregando leitor de texto (só na primeira vez demora)…";
+    worker=await Tesseract.createWorker("eng");
+    await worker.setParameters({tessedit_pageseg_mode:"7",tessedit_char_whitelist:"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz,'- "});
+    $("start").remove();state("","Encaixe a carta na moldura");metrics();loop();
+  }catch(e){$("load").textContent="Não consegui abrir: "+e.message+". Confira a permissão da câmera no navegador.";$("go").disabled=false}
+});
+$("pause").addEventListener("click",()=>{live=!live;$("pause").textContent=live?"Pausar":"Continuar leitura";if(!live)state("ok","Pausado")});
+$("lang").addEventListener("click",()=>{showEn=!showEn;$("lang").textContent=showEn?"Ver em português":"Ver em inglês";render()});
+}
+</script>
+</body>
+</html>

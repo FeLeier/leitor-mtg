@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Protótipo Leitor MTG</title>
+<meta name="claude:search" content="Protótipo visual em modo escuro de um app de celular que aponta a câmera para uma carta de Magic em inglês e mostra a tradução oficial em português. Simula a leitura contínua com moldura de distância, aviso de aproximar a carta, selo de origem da tradução e busca digitada de reserva. Parecido com um scanner de cartas.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: ferramenta de mesa de jogo, rápida, calma, nada de enfeite
+   IDEA: um visor de scanner apontado para a carta, com a tradução deslizando por baixo como uma carta-guia
+   PICTURE: o visor da câmera com mesa de feltro, carta enquadrada e moldura de distância
+   COLOUR and TYPE: grafite profundo, feltro verde-petróleo, acento ciano de leitura; Cinzel nos nomes, Inter no texto
+   LAYOUT: coluna única de celular; acima de 900px, celular à esquerda e notas do protótipo à direita */
+:root{color-scheme:dark;--bg:#0c0f11;--panel:#151a1d;--line:#263036;--ink:#eef2f1;--mute:#93a3a6;--acc:#38e1c6;--warn:#ffb547;--felt:#123a35}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.wrap{display:grid;gap:40px;justify-content:center;padding:clamp(16px,3vw,40px) max(4vw,12px)}
+@media(min-width:900px){.wrap{grid-template-columns:400px minmax(0,440px);align-items:start}}
+.phone{width:100%;max-width:400px;background:var(--panel);border:1px solid var(--line);border-radius:28px;overflow:hidden;box-shadow:0 30px 80px #0009}
+.bar{display:flex;align-items:center;justify-content:space-between;padding:14px 18px}
+.bar h1{font:700 17px Cinzel,serif;margin:0;letter-spacing:.02em}
+.pill{font-size:13px;color:var(--mute);border:1px solid var(--line);border-radius:99px;padding:3px 10px}
+.view{position:relative;height:300px;background:radial-gradient(120% 90% at 50% 40%,#1b4d46,var(--felt) 55%,#08201d);overflow:hidden}
+.card{position:absolute;left:50%;top:50%;width:150px;height:209px;border-radius:9px;transform:translate(-50%,-50%) scale(var(--s,1)) rotate(var(--r,0deg));transition:transform .6s cubic-bezier(.2,.8,.2,1);background:linear-gradient(160deg,var(--c1),var(--c2));padding:7px;box-shadow:0 18px 30px #0008}
+.card i{display:block;background:#0005;border-radius:4px}
+.card .nm{height:16px;background:#f2ead8;color:#111;font:700 8.5px Inter;padding:3px 5px;white-space:nowrap;overflow:hidden;border-radius:3px}
+.card .art{height:82px;margin-top:5px;background:linear-gradient(135deg,#ffffff22,#0004)}
+.card .tl{height:11px;margin-top:5px;background:#f2ead8cc;border-radius:2px}
+.card .tx{height:66px;margin-top:5px;background:#f2ead8bb;border-radius:3px}
+.frame{position:absolute;left:50%;top:50%;width:170px;height:236px;transform:translate(-50%,-50%);border-radius:12px;border:2px dashed #ffffff55;transition:border-color .3s}
+.frame::after{content:"";position:absolute;left:8px;right:8px;top:8px;height:24px;border:2px solid var(--acc);border-radius:5px;opacity:.9}
+.view.ok .frame{border:2px solid var(--acc)}
+.view.far .frame{border-color:var(--warn)}
+.scan{position:absolute;left:calc(50% - 77px);width:154px;height:2px;background:var(--acc);box-shadow:0 0 12px var(--acc);top:calc(50% - 104px);animation:sc 1.6s ease-in-out infinite alternate}
+@keyframes sc{to{top:calc(50% - 82px)}}
+.view.paused .scan{display:none}
+.status{position:absolute;left:12px;right:12px;bottom:12px;display:flex;justify-content:center}
+.status span{background:#000b;border-radius:99px;padding:6px 14px;font-size:14px;font-weight:500}
+.view.ok .status span{color:var(--acc)}.view.far .status span{color:var(--warn)}
+.res{padding:18px 18px 8px}
+.src{display:inline-flex;gap:6px;align-items:center;font-size:13px;font-weight:600;border-radius:99px;padding:3px 10px}
+.src.impressa{background:#38e1c61f;color:var(--acc)}.src.arena{background:#6ea8ff22;color:#9cc2ff}.src.ia{background:#ffb54722;color:var(--warn)}
+.res h2{font:700 clamp(22px,6vw,27px)/1.1 Cinzel,serif;margin:10px 0 2px;text-wrap:balance}
+.en{color:var(--mute);font-size:14px}
+.ty{display:flex;justify-content:space-between;gap:10px;margin:12px 0 10px;padding:8px 0;border-block:1px solid var(--line);font-weight:500}
+.ty b{white-space:nowrap}
+.ab p{margin:0 0 10px}
+.fl{font-style:italic;color:var(--mute);font-size:15px}
+.ms{display:inline-flex;gap:3px;vertical-align:middle}
+.m{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;font:700 12px Inter;color:#111;background:#cfc8bb;vertical-align:-4px}
+.m.W{background:#f6efd2}.m.U{background:#7fb6e6}.m.B{background:#a89b9b}.m.R{background:#ee8a6a}.m.G{background:#7cc392}.m.T{background:#cfc8bb}
+.meta{font-size:13px;color:var(--mute);margin:4px 0 10px}
+.ctl{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:8px 18px 14px}
+button,input{font:inherit;font-size:16px;color:var(--ink)}
+button{min-height:44px;border-radius:12px;border:1px solid var(--line);background:#1d2428;cursor:pointer}
+button.on{background:var(--acc);color:#04201b;border-color:var(--acc);font-weight:600}
+button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.find{padding:0 18px 12px;position:relative}
+.find input{width:100%;min-height:44px;border-radius:12px;border:1px solid var(--line);background:#0f1416;padding:0 14px}
+.sug{list-style:none;margin:6px 0 0;padding:0;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.sug:empty{display:none}
+.sug li button{width:100%;text-align:left;border:0;border-radius:0;background:#12181b;padding:0 14px}
+.hist{display:flex;gap:8px;overflow-x:auto;padding:0 18px 18px}
+.hist button{flex:none;font-size:14px;padding:0 12px;min-height:36px}
+.hist:empty{display:none}
+.notes h2{font:700 32px/1.05 Cinzel,serif;margin:0 0 14px;text-wrap:balance}
+.notes p,.notes li{color:#c8d3d4}
+.notes li{margin-bottom:8px}
+.small{font-size:13px;color:var(--mute)}
+@media(prefers-reduced-motion:reduce){.scan{animation:none}.card{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="phone" aria-label="Simulação do app no celular">
+    <div class="bar"><h1>Leitor MTG</h1><span class="pill" id="cnt"></span></div>
+    <div class="view" id="view">
+      <div class="card" id="card"><i class="nm" id="cnm"></i><i class="art"></i><i class="tl"></i><i class="tx"></i></div>
+      <div class="frame" aria-hidden="true"></div>
+      <div class="scan" aria-hidden="true"></div>
+      <div class="status"><span id="st" role="status">Lendo…</span></div>
+    </div>
+    <section class="res" id="res" aria-live="polite"></section>
+    <div class="ctl">
+      <button id="pause" class="on">Leitura contínua</button>
+      <button id="lang">Ver em inglês</button>
+    </div>
+    <div class="find">
+      <input id="q" placeholder="Digite o nome em inglês" autocomplete="off" aria-label="Buscar carta pelo nome">
+      <ul class="sug" id="sug"></ul>
+    </div>
+    <div class="hist" id="hist" aria-label="Lidas nesta partida"></div>
+  </div>
+  <div class="notes">
+    <h2>Como o app se comporta na mesa</h2>
+    <p>A câmera fica aberta e lê só a faixa do nome, dentro do retângulo ciano. Quando a carta preenche a moldura, a tradução troca sozinha; quando está longe, a moldura fica laranja e o app pede para aproximar, sem chutar.</p>
+    <ul>
+      <li><b>Selo de origem</b>: verde para tradução impressa, azul para texto oficial do MTG Arena, laranja para tradução por IA, que nunca se passa por oficial.</li>
+      <li><b>Leitura contínua</b> pode ser pausada para estudar uma carta com calma.</li>
+      <li><b>Busca digitada</b> é a reserva quando a luz ou o ângulo atrapalham.</li>
+      <li><b>Histórico</b> guarda as cartas lidas na partida para consultar de novo com um toque.</li>
+    </ul>
+    <p class="small">Protótipo: a câmera é simulada, porque esta página não pode abrir a câmera do celular. Os textos em português vêm do banco do MTG Arena; o selo "impressa" nas três cartas clássicas e a tradução por IA do Sol Ring são exemplos de como apareceriam. Imagens reais das cartas, com crédito do artista, entram na versão de verdade.</p>
+  </div>
+</div>
+<script>
+{
+const C=[
+{s:"STA",n:"42",mana:"oR",pt:"Raio",en:"Lightning Bolt",tp:"Mágica Instantânea",te:"Instant",ab:[["Lightning Bolt deals 3 damage to any target.","Raio causa 3 pontos de dano a qualquer alvo."]],fe:"\"The first mages witnessed the fury of the raging storm and wished to answer back.\" — The Stormwright Texts",fp:"\"Os primeiros magos testemunharam a raiva da tempestade furiosa e desejaram responder.\" — Os Textos Tempestistas",art:"Anato Finnstark",src:"impressa"},
+{s:"DAR",n:"168",mana:"oG",pt:"Elfos de Llanowar",en:"Llanowar Elves",tp:"Criatura — Elfo Druida",te:"Creature — Elf Druid",pw:"1/1",ab:[["{oT}: Add {oG}.","{oT}: Adicione {oG}."]],fe:"As patient and generous as life, as harsh and merciless as nature.",fp:"Pacientes e generosos como a vida, severos e impiedosos como a natureza.",art:"Chris Rahn",src:"impressa"},
+{s:"STA",n:"15",mana:"oUoU",pt:"Contramágica",en:"Counterspell",tp:"Mágica Instantânea",te:"Instant",ab:[["Counter target spell.","Anule a mágica alvo."]],fe:"\"One need not know the specific details of a spell to suppress its effect.\" — Imbraham, Quandrix dean",fp:"\"Não é necessário conhecer os detalhes específicos de uma mágica para suprimir seus efeitos.\" — Imbraham, decano de Quandrix",art:"Olena Richards",src:"impressa"},
+{s:"SPM",n:"34",mana:"o4oUoU",pt:"Síndrome do Impostor",en:"Impostor Syndrome",tp:"Encantamento",te:"Enchantment",ab:[["Whenever a nontoken creature you control deals combat damage to a player, create a token that's a copy of it, except it isn't legendary.","Toda vez que uma criatura não ficha que você controla causar dano de combate a um jogador, crie uma ficha que seja uma cópia dela, exceto por não ser lendária."]],fe:"\"I'm the real Spider-Man!\" \"No, I'm the real Spider-Man!\"",fp:"“Eu sou o verdadeiro Homem-Aranha!” “Não, eu sou o verdadeiro Homem-Aranha!”",art:"Javier Charro",src:"arena"},
+{s:"TRK",n:"157",mana:"o1oR",pt:"Lwaxana Troi, Convidada Encantadora",en:"Lwaxana Troi, Charming Guest",tp:"Criatura Lendária — Betazoide Conselheiro",te:"Legendary Creature — Betazoid Advisor",pw:"2/2",ab:[["You may choose not to untap Lwaxana Troi during your untap step.","Você pode escolher não desvirar Lwaxana Troi durante sua etapa de desvirar."],["{o2}, {oT}: Choose another target creature you control. For as long as Lwaxana Troi remains tapped, if a triggered ability of that creature triggers, that ability triggers an additional time.","{o2}, {oT}: Escolha outra criatura alvo que você controla. Enquanto Lwaxana Troi permanecer virada, se uma habilidade desencadeada daquela criatura for desencadeada, aquela habilidade será desencadeada uma vez adicional."]],fe:"\"Hello, Jean-Luc.\"",fp:"\"Olá, Jean-Luc.\"",art:"Marta Nael",src:"arena"},
+{s:"ECL",n:"122",mana:"o2oB",pt:"Adivinha do Crepúsculo",en:"Twilight Diviner",tp:"Criatura — Elfo Clérigo",te:"Creature — Elf Cleric",pw:"3/3",ab:[["When this creature enters, surveil 2.","Quando esta criatura entrar, use vigiar 2."],["Whenever one or more other creatures you control enter, if they entered or were cast from a graveyard, create a token that's a copy of one of them. This ability triggers only once each turn.","Toda vez que uma ou mais outras criaturas que você controla entrarem, se elas entraram ou foram conjuradas vindas um cemitério, crie uma ficha que é uma cópia de uma delas. Esta habilidade é desencadeada apenas uma vez a cada turno."]],art:"Pauline Voss",src:"arena"},
+{s:"TMT",n:"181",mana:"o3",pt:"Furgão das Tartarugas",en:"Turtle Van",tp:"Artefato — Veículo",te:"Artifact — Vehicle",pw:"4/4",ab:[["Whenever this Vehicle attacks, put a +1/+1 counter on target creature that crewed it this turn. Then if that creature is a Mutant, Ninja, or Turtle, double the number of +1/+1 counters on it.","Toda vez que este Veículo atacar, coloque um marcador +1/+1 na criatura alvo que o tripulou neste turno. Em seguida, se aquela criatura é Mutante, Ninja ou Tartaruga, dobre o número de marcadores +1/+1 nela."],["Crew 1","Tripular 1"]],art:"Jakob Eirich",src:"arena"},
+{s:"FIN",n:"89",mana:"o5oBoBoB",pt:"Ardyn, o Usurpador",en:"Ardyn, the Usurper",tp:"Criatura Lendária — Ancião Humano Nobre",te:"Legendary Creature — Elder Human Noble",pw:"4/4",ab:[["Demons you control have menace, lifelink, and haste.","Os Demônios que você controla têm ameaçar, vínculo com a vida e ímpeto."],["Starscourge — At the beginning of combat on your turn, exile up to one target creature card from a graveyard. If you exiled a card this way, create a token that's a copy of that card, except it's a 5/5 black Demon.","Flagelo das Estrelas — No início do combate no seu turno, exile até um card de criatura alvo de um cemitério. Se você exilou um card dessa forma, crie uma ficha que seja uma cópia daquele card, com a exceção de ser um Demônio preto 5/5."]],art:"Russell Lu",src:"arena"},
+{s:"EOE",n:"210",mana:"o2oG",pt:"Terrassimbiose",en:"Terrasymbiosis",tp:"Encantamento",te:"Enchantment",ab:[["Whenever you put one or more +1/+1 counters on a creature you control, you may draw that many cards. Do this only once each turn.","Toda vez que você coloca um ou mais marcadores +1/+1 em uma criatura que você controla, você pode comprar aquela quantidade de cards. Faça isso apenas uma vez por turno."]],fe:"For Eumidians, terraforming and evolution are one and the same.",fp:"Para os eumidianos, terraformar e evoluir são a mesma coisa.",art:"Viko Menezes",src:"arena"},
+{s:"SPM",n:"92",mana:"o1oR",pt:"Punk-Aranha",en:"Spider-Punk",tp:"Criatura Lendária — Aranha Humano Herói",te:"Legendary Creature — Spider Human Hero",pw:"2/1",ab:[["Riot","Tumulto"],["Other Spiders you control have riot.","As outras Aranhas que você controla têm tumulto."],["Spells and abilities can't be countered.","Mágicas e habilidades não podem ser anuladas."],["Damage can't be prevented.","Nenhum dano pode ser prevenido."]],fe:"\"Disrespect authority. Smash the system.\"",fp:"“Desrespeite a autoridade. Esmague o sistema.”",art:"Forrest Imel",src:"arena"},
+{s:"ECL",n:"20",mana:"o3oWoW",pt:"Vinculação da Estirpe",en:"Kinbinding",tp:"Encantamento",te:"Enchantment",ab:[["Creatures you control get +X/+X, where X is the number of creatures that entered the battlefield under your control this turn.","As criaturas que você controla recebem +X/+X, sendo X o número de criaturas que entraram no campo de batalha sob seu controle neste turno."],["At the beginning of combat on your turn, create a 1/1 green and white Kithkin creature token.","No início do combate no seu turno, crie uma ficha de criatura Kithkin verde e branca 1/1."]],fe:"Kithkin are bound through the thoughtweft, mind to mind and heart to heart.",fp:"Os kithkin são unidos pela trama-mental, mente com mente e coração com coração.",art:"Caio Monteiro",src:"arena"},
+{s:"FIN",n:"225",mana:"oUoB",pt:"Golbez, Colecionador de Cristais",en:"Golbez, Crystal Collector",tp:"Criatura Lendária — Humano Mago",te:"Legendary Creature — Human Wizard",pw:"1/4",ab:[["Whenever an artifact you control enters, surveil 1.","Toda vez que um artefato que você controla entrar, use vigiar 1."],["At the beginning of your end step, if you control four or more artifacts, return target creature card from your graveyard to your hand. Then if you control eight or more artifacts, each opponent loses life equal to that card's power.","No início de sua etapa final, se você controlar quatro ou mais artefatos, devolva à sua mão o card de criatura alvo de seu cemitério. Em seguida, se você controla oito ou mais artefatos, cada oponente perde uma quantidade de pontos de vida igual ao poder daquele card."]],art:"Bachzim",src:"arena"},
+{mana:"o1",pt:"Sol Ring",en:"Sol Ring",tp:"Artefato",te:"Artifact",ab:[["{oT}: Add {oC}{oC}.","{oT}: Adicione {oC}{oC}."]],src:"ia"}
+];
+const SRC={impressa:"Oficial · impressa em PT",arena:"Oficial · MTG Arena",ia:"Tradução por IA · não oficial"};
+const COL={W:["#efe6c4","#b9ad86"],U:["#3d7fc0","#1d4874"],B:["#4a4246","#1c181a"],R:["#c9533a","#7a2416"],G:["#3f8f5a","#1d4f31"],X:["#a7a8ab","#5f6266"]};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
+const sym=t=>esc(t).replace(/\{o([0-9A-Z]+)\}/g,(_,x)=>`<span class="m ${x}">${x==="T"?"↷":x}</span>`);
+const mana=m=>'<span class="ms">'+(m.match(/o[0-9A-Z]/g)||[]).map(x=>`<span class="m ${x[1]}">${x[1]}</span>`).join('')+'</span>';
+const colOf=c=>{const k=(c.mana.match(/[WUBRG]/g)||["X"]);return COL[k.length>1?"X":k[0]]};
+let i=0,showEn=false,live=true,timer=null,hist=[];
+const view=$("view"),card=$("card");
+function render(c){
+  const t=showEn;
+  $("res").innerHTML=`<span class="src ${c.src}">${SRC[c.src]}</span>
+  <h2>${esc(t?c.en:c.pt)}</h2><div class="en">${esc(t?c.pt:c.en)}</div>
+  <div class="ty"><span>${esc(t?c.te:c.tp)}</span><b>${mana(c.mana)}${c.pw?" &nbsp;"+esc(c.pw):""}</b></div>
+  <div class="ab">${c.ab.map(a=>`<p>${sym(t?a[0]:a[1])}</p>`).join('')}</div>
+  ${(t?c.fe:c.fp)?`<p class="fl">${esc(t?c.fe:c.fp)}</p>`:""}
+  ${c.s?`<div class="meta">${esc(c.s)} #${esc(c.n)} · Ilustração: ${esc(c.art)}</div>`:`<div class="meta">Exemplo de carta fora do Arena e sem impressão em português</div>`}`;
+  $("lang").textContent=t?"Ver em português":"Ver em inglês";
+}
+function show(k,fromScan){
+  i=k;const c=C[k],col=colOf(c);
+  card.style.setProperty("--c1",col[0]);card.style.setProperty("--c2",col[1]);
+  $("cnm").textContent=c.en;
+  render(c);
+  if(!hist.includes(k)){hist.unshift(k);hist=hist.slice(0,8)}
+  $("hist").innerHTML=hist.map(h=>`<button data-k="${h}">${esc(C[h].pt)}</button>`).join('');
+  if(!fromScan){setState("ok","Carta encontrada")}
+}
+function setState(cls,msg){view.classList.remove("ok","far");if(cls)view.classList.add(cls);$("st").textContent=msg}
+function cycle(){
+  if(!live)return;
+  const next=(i+1)%C.length;
+  card.style.setProperty("--s",.55);card.style.setProperty("--r","-8deg");
+  setState("far","Aproxime a carta da moldura");
+  timer=setTimeout(()=>{
+    if(!live)return;
+    card.style.setProperty("--s",1.04);card.style.setProperty("--r","1deg");
+    setState("","Lendo…");
+    timer=setTimeout(()=>{if(!live)return;show(next,true);setState("ok","Carta encontrada");timer=setTimeout(cycle,4200)},700);
+  },1500);
+}
+$("pause").addEventListener("click",()=>{
+  live=!live;clearTimeout(timer);
+  $("pause").classList.toggle("on",live);$("pause").textContent=live?"Leitura contínua":"Leitura pausada";
+  view.classList.toggle("paused",!live);
+  if(live)cycle();else setState("ok","Pausado nesta carta");
+});
+$("lang").addEventListener("click",()=>{showEn=!showEn;render(C[i])});
+const pause=()=>{if(live)$("pause").click()};
+$("hist").addEventListener("click",e=>{const b=e.target.closest("button");if(b){pause();show(+b.dataset.k)}});
+const norm=s=>s.toLowerCase().normalize("NFD").replace(/[^a-z0-9 ]/g,"");
+$("q").addEventListener("input",e=>{
+  const v=norm(e.target.value.trim());
+  $("sug").innerHTML=v?C.map((c,k)=>[c,k]).filter(([c])=>norm(c.en).includes(v)||norm(c.pt).includes(v)).slice(0,5)
+    .map(([c,k])=>`<li><button data-k="${k}">${esc(c.en)} · ${esc(c.pt)}</button></li>`).join(''):"";
+  if(v&&!$("sug").innerHTML)$("sug").innerHTML='<li><button disabled>Nenhuma carta com esse nome nesta amostra</button></li>';
+});
+$("sug").addEventListener("click",e=>{const b=e.target.closest("button[data-k]");if(b){pause();show(+b.dataset.k);$("q").value="";$("sug").innerHTML=""}});
+$("cnt").textContent=C.length+" cartas de amostra";
+show(0,true);setState("ok","Carta encontrada");timer=setTimeout(cycle,3500);
+}
+</script>
+</body>
+</html>
