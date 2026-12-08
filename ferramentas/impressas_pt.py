@@ -1,11 +1,14 @@
 """Baixa o arquivo "All Cards" do Scryfall e guarda o texto impresso em português das cartas que não estão no Arena."""
-import json, sys, urllib.request, time
+import json, sys, urllib.request, time, gzip, io
 UA = {"User-Agent": "LeitorMTG/0.1", "Accept": "application/json"}
 arena = set(json.load(open(sys.argv[1], encoding="utf-8")))
-meta = json.load(urllib.request.urlopen(urllib.request.Request("https://api.scryfall.com/bulk-data/all-cards", headers=UA)))
+lista = json.load(urllib.request.urlopen(urllib.request.Request("https://api.scryfall.com/bulk-data", headers=UA)))
+meta = next(b for b in lista["data"] if b["type"] == "all_cards")
+print("arquivo:", meta["download_uri"], meta.get("size"))
 time.sleep(0.2)
 out = {}
-with urllib.request.urlopen(urllib.request.Request(meta["download_uri"], headers=UA)) as r:
+with urllib.request.urlopen(urllib.request.Request(meta["download_uri"], headers={**UA, "Accept-Encoding": "gzip"})) as resp:
+    r = gzip.GzipFile(fileobj=resp) if resp.headers.get("Content-Encoding") == "gzip" else resp
     for raw in r:
         line = raw.decode("utf-8").strip().rstrip(",")
         if not line.startswith("{") or '"lang":"pt"' not in line.replace(" ", ""):

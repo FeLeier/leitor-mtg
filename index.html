@@ -48,6 +48,7 @@ button.pri{background:var(--acc);color:#04201b;border-color:var(--acc);font-weig
     <p>Aponte a câmera traseira para uma carta em inglês, com a parte de cima da carta dentro da faixa verde. Não precisa encaixar perfeito: perto da moldura, a uns 20 a 35 cm do celular, já basta.</p>
     <button class="pri" id="go">Abrir câmera</button>
     <p id="load" style="margin-top:14px"></p>
+    <p id="cnt0" style="font-size:13px"></p>
   </div></div>
 </div>
 <section class="res" id="res" aria-live="polite"></section>
@@ -150,9 +151,13 @@ $("go").addEventListener("click",async()=>{
     $("load").textContent="Abrindo câmera…";
     const stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment",width:{ideal:1920},height:{ideal:1080}},audio:false});
     $("v").srcObject=stream;await $("v").play();
-    $("load").textContent="Baixando lista de nomes do Scryfall…";
-    const r=await fetch("https://api.scryfall.com/catalog/card-names");const j=await r.json();
-    NAMES=j.data.map(n=>n.split(" // ")[0]);KEYS=NAMES.map(norm);
+    $("load").textContent="Carregando o banco de cartas (só na primeira vez demora)…";
+    await DATA;
+    let names=null;
+    try{const r=await fetch("https://api.scryfall.com/catalog/card-names");if(r.ok){names=(await r.json()).data;try{localStorage.setItem("nomes",JSON.stringify(names))}catch(e){}}}catch(e){}
+    if(!names){try{names=JSON.parse(localStorage.getItem("nomes")||"null")}catch(e){}}
+    if(!names)names=[...Object.keys(ARENA),...Object.keys(PRINT),...Object.keys(IA)];
+    NAMES=[...new Set(names.map(n=>n.split(" // ")[0]))];KEYS=NAMES.map(norm);
     $("load").textContent="Carregando leitor de texto (só na primeira vez demora)…";
     worker=await Tesseract.createWorker("eng");
     await worker.setParameters({tessedit_pageseg_mode:"6",tessedit_char_whitelist:"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz,'- "});
@@ -160,9 +165,13 @@ $("go").addEventListener("click",async()=>{
   }catch(e){$("load").textContent="Não consegui abrir: "+e.message+". Confira a permissão da câmera no navegador.";$("go").disabled=false}
 });
 $("pause").addEventListener("click",()=>{live=!live;$("pause").textContent=live?"Pausar":"Continuar leitura";if(!live)state("ok","Pausado")});
-fetch("dados/ia_yshtola.json").then(r=>r.json()).then(j=>{IA=j}).catch(()=>{});
-fetch("dados/scryfall_yshtola.json").then(r=>r.json()).then(j=>{PRINT=j}).catch(()=>{});
-fetch("dados/yshtola.json").then(r=>r.json()).then(j=>{Object.assign(ARENA,j);$("deck").insertAdjacentHTML("beforeend",DECK.map(n=>`<option>${n.replace(/&/g,"&amp;").replace(/</g,"&lt;")}</option>`).join(""))}).catch(()=>{});
+const getj=u=>fetch(u).then(r=>r.ok?r.json():{}).catch(()=>({}));
+const DATA=Promise.all([getj("dados/arena_pt.json"),getj("dados/impressas_pt.json"),getj("dados/scryfall_yshtola.json"),getj("dados/ia_yshtola.json")]).then(([a,imp,sy,ia])=>{
+  Object.assign(ARENA,a);PRINT=Object.assign({},imp,sy);IA=ia;
+  $("cnt0").textContent=`Banco no celular: ${Object.keys(ARENA).length.toLocaleString("pt-BR")} cartas do Arena e ${Object.keys(PRINT).length.toLocaleString("pt-BR")} impressas em português.`;
+});
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+DATA.then(()=>{$("deck").insertAdjacentHTML("beforeend",DECK.map(n=>`<option>${n.replace(/&/g,"&amp;").replace(/</g,"&lt;")}</option>`).join(""))}).catch(()=>{});
 $("deck").addEventListener("change",async e=>{const n=e.target.value;if(!n)return;if(live)$("pause").click();shown=await info(n);render();$("res").scrollIntoView({behavior:"smooth"})});
 $("lang").addEventListener("click",()=>{showEn=!showEn;$("lang").textContent=showEn?"Ver em português":"Ver em inglês";render()});
 }
