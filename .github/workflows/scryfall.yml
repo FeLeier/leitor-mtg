@@ -1,0 +1,19 @@
+name: Buscar dados no Scryfall
+on:
+  push:
+    paths: ["dados/fora_do_arena.txt", "ferramentas/buscar_scryfall.py"]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  buscar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 ferramentas/buscar_scryfall.py dados/fora_do_arena.txt dados/scryfall_yshtola.json
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add dados/scryfall_yshtola.json
+          git diff --cached --quiet || git commit -m "Dados do Scryfall atualizados"
+          git push
