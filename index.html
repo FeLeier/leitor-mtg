@@ -3,59 +3,139 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Leitor MTG · teste de câmera</title>
+<meta name="theme-color" content="#0b0e10">
+<title>Leitor MTG</title>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--bg:#0c0f11;--panel:#151a1d;--line:#263036;--ink:#eef2f1;--mute:#93a3a6;--acc:#38e1c6;--warn:#ffb547}
-*{box-sizing:border-box;min-width:0}
-html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif}
-body{padding-bottom:env(safe-area-inset-bottom)}
-.cam{position:relative;width:100%;height:58vh;max-height:560px;background:#000;overflow:hidden}
-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.frame{position:absolute;left:50%;top:50%;width:var(--fw);aspect-ratio:63/88;transform:translate(-50%,-50%);border:2px dashed #fff8;border-radius:14px;box-shadow:0 0 0 100vmax #0004;opacity:.7;transition:border-color .2s}
-.name{display:none}
-.cam.ok .frame{border:2px solid var(--acc)}.cam.far .frame{border-color:var(--warn)}
-.st{position:absolute;left:0;right:0;bottom:12px;text-align:center}
-.st span{background:#000c;padding:6px 14px;border-radius:99px;font-weight:500}
-.cam.ok .st span{color:var(--acc)}.cam.far .st span{color:var(--warn)}
-.start{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:24px;background:#0c0f11}
-.start h1{font:700 26px Cinzel,serif;margin:0 0 10px}
-.start p{color:var(--mute);max-width:32em;margin:0 auto 18px}
-button{font:inherit;min-height:46px;padding:0 20px;border-radius:12px;border:1px solid var(--line);background:#1d2428;color:var(--ink);cursor:pointer}
+/* VOICE: ferramenta de mesa, rápida e calma; nada compete com a carta
+   IDEA: um visor de scanner; a tradução surge como uma carta-guia por baixo ou toma a tela no modo leitura
+   PICTURE: a própria câmera em tela cheia
+   COLOUR and TYPE: grafite quase preto, acento ciano de leitura, selos por origem; Cinzel nos nomes, Inter no texto
+   LAYOUT: tela cheia de celular; barra fina em cima, painel deslizante embaixo, leitura em sobreposição */
+:root{color-scheme:dark;--bg:#0b0e10;--glass:rgba(14,18,21,.86);--panel:#12171a;--line:#263036;--ink:#eef2f1;--mute:#9aaaad;--acc:#38e1c6;--warn:#ffb547;--blue:#9cc2ff;--fs:17px}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow:hidden}
+button,input{font:inherit;color:var(--ink)}
+button{min-height:44px;border-radius:12px;border:1px solid var(--line);background:#1b2226;padding:0 16px;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 button.pri{background:var(--acc);color:#04201b;border-color:var(--acc);font-weight:600}
-.res{padding:16px 18px}
-.src{display:inline-block;font-size:13px;font-weight:600;border-radius:99px;padding:3px 10px;background:#6ea8ff22;color:#9cc2ff}
-.src.impressa{background:#38e1c61f;color:var(--acc)}.src.nao,.src.fora,.src.ia{background:#ffb54722;color:var(--warn)}
-.nota{margin:10px 0 0;padding:10px 12px;border-radius:10px;background:#ff6b6b1c;color:#ffb3b3;font-size:15px}
-.deck{padding:0 18px 14px}.deck select{width:100%;min-height:46px;font:inherit;font-size:16px;color:var(--ink);background:#0f1416;border:1px solid var(--line);border-radius:12px;padding:0 10px}
-.res h2{font:700 24px/1.15 Cinzel,serif;margin:8px 0 2px}
+.app{position:fixed;inset:0}
+video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000}
+.guide{position:absolute;left:50%;top:42%;width:72%;max-width:420px;aspect-ratio:63/88;transform:translate(-50%,-50%);pointer-events:none}
+.guide i{position:absolute;width:34px;height:34px;border:3px solid #ffffffa0;transition:border-color .2s}
+.guide i:nth-child(1){left:0;top:0;border-right:0;border-bottom:0;border-radius:12px 0 0 0}
+.guide i:nth-child(2){right:0;top:0;border-left:0;border-bottom:0;border-radius:0 12px 0 0}
+.guide i:nth-child(3){left:0;bottom:0;border-right:0;border-top:0;border-radius:0 0 0 12px}
+.guide i:nth-child(4){right:0;bottom:0;border-left:0;border-top:0;border-radius:0 0 12px 0}
+.app.ok .guide i{border-color:var(--acc)}
+.top{position:absolute;left:0;right:0;top:0;padding:calc(env(safe-area-inset-top) + 10px) 12px 10px;display:flex;gap:8px;align-items:center;background:linear-gradient(#000a,#0000)}
+.top h1{font:700 17px Cinzel,serif;margin:0 auto 0 4px;letter-spacing:.02em}
+.seg{display:flex;background:#000a;border:1px solid #ffffff2a;border-radius:12px;padding:3px}
+.seg button{min-height:36px;border:0;background:none;padding:0 12px;font-size:14px;color:var(--mute)}
+.seg button[aria-pressed=true]{background:#ffffff1f;color:var(--ink);font-weight:600}
+.icon{min-width:44px;padding:0;background:#000a;border-color:#ffffff2a;font-size:14px}
+.st{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top) + 64px);text-align:center;pointer-events:none}
+.st span{background:#000b;padding:6px 14px;border-radius:99px;font-size:14px;font-weight:500;color:var(--mute)}
+.app.ok .st span{color:var(--acc)}
+/* painel deslizante */
+.sheet{position:absolute;left:0;right:0;bottom:0;height:82%;background:var(--glass);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid #ffffff1a;border-radius:22px 22px 0 0;transform:translateY(calc(100% - var(--peek)));transition:transform .28s cubic-bezier(.2,.8,.2,1);display:flex;flex-direction:column;--peek:150px}
+.sheet.open{transform:translateY(0)}
+.sheet.drag{transition:none}
+.handle{padding:10px 0 4px;display:grid;place-items:center;touch-action:none;cursor:grab}
+.handle span{width:44px;height:5px;border-radius:9px;background:#ffffff40}
+.body{overflow-y:auto;padding:0 18px calc(env(safe-area-inset-bottom) + 18px);flex:1;overscroll-behavior:contain}
+.mode-c .sheet{--peek:0px}
+/* resultado */
+.src{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;border-radius:99px;padding:3px 10px}
+.src::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.src.arena{background:#6ea8ff22;color:var(--blue)}.src.impressa{background:#38e1c61f;color:var(--acc)}.src.ia,.src.nao{background:#ffb54722;color:var(--warn)}
+.nm{font:700 clamp(22px,6.4vw,28px)/1.12 Cinzel,serif;margin:8px 0 2px;text-wrap:balance}
 .en{color:var(--mute);font-size:14px}
-.ty{margin:10px 0;padding:6px 0;border-block:1px solid var(--line);font-weight:500}
-.tx p{margin:0 0 8px;white-space:pre-line}
-.bar{display:flex;gap:10px;padding:0 18px 12px;flex-wrap:wrap}
-.met{margin:0 18px 18px;padding:12px;border:1px solid var(--line);border-radius:12px;font-size:14px;color:var(--mute);display:grid;grid-template-columns:auto 1fr;gap:4px 12px}
+.ty{margin:10px 0;padding:7px 0;border-block:1px solid var(--line);font-weight:500}
+.tx{font-size:var(--fs);line-height:1.55}
+.tx p{margin:0 0 10px}
+.m{display:inline-grid;place-items:center;min-width:1.25em;height:1.25em;padding:0 .2em;border-radius:99px;font:700 .72em Inter;color:#111;background:#cfc8bb;vertical-align:.08em;margin:0 1px}
+.m.W{background:#f6efd2}.m.U{background:#86bbe8}.m.B{background:#b3a6a6}.m.R{background:#ef8f6e}.m.G{background:#82c897}.m.C{background:#d4d0ca}
+.nota{margin:12px 0 0;padding:10px 12px;border-radius:12px;background:#ff6b6b1c;color:#ffc0c0;font-size:15px}
+.empty{color:var(--mute);padding:6px 0 14px}
+.row{display:flex;gap:10px;margin:14px 0 4px;flex-wrap:wrap}
+.row button{flex:1}
+.lbl{font-size:13px;color:var(--mute);margin:18px 0 6px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+.chips button{flex:none;min-height:36px;font-size:14px;padding:0 12px}
+.find input{width:100%;min-height:46px;border-radius:12px;border:1px solid var(--line);background:#0c1113;padding:0 14px;font-size:16px}
+.sug{list-style:none;margin:6px 0 0;padding:0;border-radius:12px;overflow:hidden;border:1px solid var(--line)}
+.sug:empty{display:none}
+.sug button{width:100%;text-align:left;border:0;border-radius:0;background:#12181b}
+details{margin-top:18px;color:var(--mute);font-size:14px}
+summary{cursor:pointer;min-height:36px;display:flex;align-items:center}
+.met{display:grid;grid-template-columns:auto 1fr;gap:4px 12px}
 .met b{color:var(--ink);font-weight:500;overflow-wrap:anywhere}
-.small{font-size:13px;color:var(--mute);padding:0 18px 24px}
+.legal{font-size:12px;color:#7d8b8e;margin-top:18px}
+/* modo leitura */
+.read{position:absolute;inset:0;background:var(--bg);display:none;flex-direction:column}
+.read.on{display:flex}
+.read .body{padding-top:calc(env(safe-area-inset-top) + 16px)}
+.read .nm{font-size:clamp(26px,8vw,34px)}
+.read .tx{--fs:20px}
+.read .foot{padding:12px 18px calc(env(safe-area-inset-bottom) + 14px);border-top:1px solid var(--line);display:flex;gap:10px;background:var(--panel)}
+.read .foot button{flex:1;min-height:52px;font-size:17px}
+/* abertura */
+.start{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:24px;background:radial-gradient(120% 80% at 50% 30%,#163a35,var(--bg) 70%)}
+.start h2{font:700 32px/1.05 Cinzel,serif;margin:0 0 12px}
+.start p{color:var(--mute);max-width:30em;margin:0 auto 18px}
+.start .pri{min-height:54px;padding:0 28px;font-size:17px}
+.pick{display:flex;gap:10px;justify-content:center;margin:0 0 20px;flex-wrap:wrap}
+.pick button{min-width:140px}
+.pick button[aria-pressed=true]{border-color:var(--acc);color:var(--acc)}
+@media(prefers-reduced-motion:reduce){.sheet{transition:none}}
 </style>
 </head>
 <body>
-<div class="cam" id="cam" style="--fw:72%">
+<div class="app" id="app">
   <video id="v" playsinline muted></video>
-  <div class="frame"><div class="name"></div></div>
+  <div class="guide" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+  <div class="top">
+    <h1>Leitor MTG</h1>
+    <div class="seg" role="group" aria-label="Modo de exibição">
+      <button data-mode="a" aria-pressed="true">Painel</button>
+      <button data-mode="c" aria-pressed="false">Leitura</button>
+    </div>
+    <button class="icon" id="pause" aria-label="Pausar leitura">❚❚</button>
+  </div>
   <div class="st"><span id="st">Procurando o nome da carta…</span></div>
+
+  <section class="sheet" id="sheet" aria-label="Tradução">
+    <div class="handle" id="handle" role="button" tabindex="0" aria-label="Abrir ou fechar o painel"><span></span></div>
+    <div class="body" id="sbody">
+      <div id="res" aria-live="polite"><p class="empty">Aponte para uma carta em inglês. A tradução aparece aqui.</p></div>
+      <div class="row"><button id="lang">Ver em inglês</button></div>
+      <div class="lbl">Lidas nesta partida</div>
+      <div class="chips" id="hist"><span class="empty">Nenhuma ainda.</span></div>
+      <div class="lbl">Buscar pelo nome</div>
+      <div class="find"><input id="q" placeholder="Nome em inglês ou português" autocomplete="off" aria-label="Buscar carta pelo nome"><ul class="sug" id="sug"></ul></div>
+      <details><summary>Diagnóstico da leitura</summary><div class="met" id="met"></div></details>
+      <p class="legal">Conteúdo de fã, não oficial, não aprovado nem endossado pela Wizards of the Coast. Magic: The Gathering é marca da Wizards of the Coast LLC. Dados de cartas: MTG Arena e Scryfall.</p>
+    </div>
+  </section>
+
+  <section class="read" id="read" aria-label="Carta em modo leitura">
+    <div class="body"><div id="res2"></div></div>
+    <div class="foot"><button id="lang2">Inglês</button><button class="pri" id="again">Ler outra carta</button></div>
+  </section>
+
   <div class="start" id="start"><div>
-    <h1>Teste de leitura</h1>
-    <p>Aponte a câmera traseira para uma carta em inglês, a uns 20 a 35 cm. O app procura o nome em qualquer parte da imagem; a moldura é só uma referência.</p>
+    <h2>Leitor MTG</h2>
+    <p>Aponte a câmera para uma carta em inglês, a uns 20 a 35 cm, e veja a versão em português.</p>
+    <div class="pick" role="group" aria-label="Como mostrar a tradução">
+      <button data-mode="a" aria-pressed="true">Painel deslizante</button>
+      <button data-mode="c" aria-pressed="false">Modo leitura</button>
+    </div>
     <button class="pri" id="go">Abrir câmera</button>
-    <p id="load" style="margin-top:14px"></p>
+    <p id="load" style="margin-top:16px"></p>
     <p id="cnt0" style="font-size:13px"></p>
   </div></div>
 </div>
-<section class="res" id="res" aria-live="polite"></section>
-<div class="bar"><button id="pause">Pausar</button><button id="lang">Ver em inglês</button></div>
-<div class="deck"><select id="deck" aria-label="Ver carta do deck da Y'shtola"><option value="">Deck da Y'shtola: escolher carta sem câmera</option></select></div>
-<div class="met" id="met"></div>
-<p class="small">Versão de teste: lista de nomes e textos impressos vêm do Scryfall; as cartas do deck da Y'shtola trazem o texto do MTG Arena, o texto impresso em português ou, quando não existe nenhum dos dois, uma tradução por IA marcada como não oficial. Não é um produto oficial da Wizards of the Coast. Magic: The Gathering é marca da Wizards of the Coast LLC.</p>
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js"></script>
 <script>
 {
@@ -85,44 +165,65 @@ const NOTE={
 "Sunken Ruins":"Texto impresso antigo: hoje \"{T}: Adicione {C}\" e não existe mais \"reserva de mana\" no texto. O efeito é o mesmo."
 };
 let IA={},PRINT={};
-const DECK=["Alisaie Leveilleur","Alphinaud Leveilleur","Arcane Sanctum","Arcane Signet","Archaeomancer's Map","Archmage Emeritus","Ardbert, Warrior of Darkness","Ash Barrens","Astrologian's Planisphere","Authority of the Consuls","Baleful Strix","Bastion of Remembrance","Blue Mage's Cane","Champions from Beyond","Choked Estuary","Circle of Power","Cleansing Nova","Command Tower","Contaminated Aquifer","Coveted Jewel","Crux of Fate","Cut a Deal","Dancer's Chakrams","Darkwater Catacombs","Demolition Field","Desolate Mire","Dig Through Time","Drowned Catacomb","Emet-Selch of the Third Seat","Estinien Varlineau","Evolving Wilds","Exotic Orchard","Exsanguinate","Eye of Nidhogg","Fandaniel, Telophoroi Ascian","Fetid Heath","Final Judgment","G'raha Tia, Scion Reborn","Glacial Fortress","Hermes, Overseer of Elpis","Hildibrand Manderville","Hraesvelgr of the First Brood","Hypnotic Sprite","Idyllic Beachfront","Into the Story","Isolated Chapel","Krile Baldesion","Lethal Scheme","Lingering Souls","Lyse Hext","Murderous Rider","Observed Stasis","Papalymo Totolymo","Path of Ancestry","Port Town","Prairie Stream","Propaganda","Reaper's Scythe","Relic of Legends","Rite of Replication","Sage's Nouliths","Scavenger Grounds","Shineshadow Snarl","Skycloud Expanse","Snuff Out","Sol Ring","Sublime Epiphany","Summon: Good King Mog XII","Sunken Hollow","Sunken Ruins","Sunlit Marsh","Swords to Plowshares","Syphon Mind","Talisman of Dominance","Talisman of Hierarchy","Talisman of Progress","Tataru Taru","Temple of the False God","Thancred Waters","Thought Vessel","Tome of Legends","Torrential Gearhulk","Transpose","Underground River","Urianger Augurelt","Vindicate","Void Rend","White Auracite","Y'shtola, Night's Blessed"];
 const $=id=>document.getElementById(id);
 const norm=s=>s.toLowerCase().normalize("NFD").replace(/[^a-z0-9]/g,"");
-let NAMES=[],KEYS=[],worker=null,live=true,busy=false,times=[],reads=0,last=null,streak=0,shown=null,showEn=false;
+let NAMES=[],KEYS=[],worker=null,live=true,busy=false,times=[],reads=0,last=null,streak=0,shown=null,showEn=false,hist=[];
+let mode="a";try{mode=localStorage.getItem("modo")||"a"}catch(e){}
 const cache=new Map();
 function lev(a,b){if(Math.abs(a.length-b.length)>4)return 99;const m=a.length,n=b.length;let p=Array(n+1).fill(0).map((_,j)=>j);for(let i=1;i<=m;i++){const q=[i];for(let j=1;j<=n;j++)q[j]=Math.min(p[j]+1,q[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=q}return p[n]}
 function best(t){const k=norm(t);if(k.length<3)return null;let bi=-1,bd=99;for(let i=0;i<KEYS.length;i++){const d=lev(k,KEYS[i]);if(d<bd){bd=d;bi=i;if(!d)break}}if(bi<0)return null;return{name:NAMES[bi],score:1-bd/Math.max(k.length,KEYS[bi].length)}}
-function state(c,m){$("cam").classList.remove("ok","far");if(c)$("cam").classList.add(c);$("st").textContent=m}
-function metrics(raw,conf,m){const avg=times.length?Math.round(times.reduce((a,b)=>a+b,0)/times.length):0;
-  $("met").innerHTML=[["Leituras",reads],["Tempo da última",(times.at(-1)||0)+" ms"],["Tempo médio",avg+" ms"],["Texto lido",raw||"…"],["Confiança OCR",conf==null?"…":Math.round(conf)+"%"],["Melhor nome",m?m.name+" ("+Math.round(m.score*100)+"%)":"…"]]
-  .map(([a,b])=>`<span>${a}</span><b></b>`).join("");[...$("met").querySelectorAll("b")].forEach((el,i)=>el.textContent=[reads,(times.at(-1)||0)+" ms",avg+" ms",raw||"…",conf==null?"…":Math.round(conf)+"%",m?m.name+" ("+Math.round(m.score*100)+"%)":"…"][i])}
+function state(c,m){$("app").classList.toggle("ok",c==="ok");$("st").textContent=m}
 function el(tag,cls,txt){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
+function rich(text){const p=el("div","tx");for(const para of String(text||"").split("\n")){const q=el("p");for(const part of para.split(/(\{[^}]+\})/)){const m=part.match(/^\{([^}]+)\}$/);if(m){const s=el("span","m "+m[1].replace(/[^A-Z]/g,"").slice(0,1),m[1]==="T"?"↷":m[1]);q.append(s)}else if(part)q.append(document.createTextNode(part))}p.append(q)}return p}
+function metrics(raw,conf,m){const avg=times.length?Math.round(times.reduce((a,b)=>a+b,0)/times.length):0;const rows=[["Leituras",reads],["Tempo da última",(times.at(-1)||0)+" ms"],["Tempo médio",avg+" ms"],["Texto lido",raw||"…"],["Confiança",conf==null?"…":Math.round(conf)+"%"],["Melhor nome",m?m.name+" ("+Math.round(m.score*100)+"%)":"…"]];$("met").replaceChildren(...rows.flatMap(([a,b])=>[el("span",null,a),el("b",null,String(b))]))}
 async function info(name){
   if(cache.has(name))return cache.get(name);
   let d={en:name};
-  try{const r=await fetch("https://api.scryfall.com/cards/named?exact="+encodeURIComponent(name));const j=await r.json();const f=j.card_faces?j.card_faces[0]:j;d.te=f.type_line;d.ten=f.oracle_text||""}catch(e){}
+  try{const r=await fetch("https://api.scryfall.com/cards/named?exact="+encodeURIComponent(name));if(r.ok){const j=await r.json();const f=j.card_faces?j.card_faces[0]:j;d.te=f.type_line;d.ten=f.oracle_text||""}}catch(e){}
   const P=PRINT[name]&&PRINT[name].pt;
   if(ARENA[name]){const a=ARENA[name];Object.assign(d,{pt:a[0],tp:a[1],tx:a[2],src:"arena"});if(a.length>3)d.back={en:a[3],pt:a[4],tp:a[5],tx:a[6]}}
   else if(P){const f=P.faces;Object.assign(d,{pt:f[0].name,tp:f[0].type||"",tx:f[0].text||"",src:"impressa"});if(f[1])d.back={pt:f[1].name,tp:f[1].type||"",tx:f[1].text||""}}
   else if(IA[name]){const a=IA[name];Object.assign(d,{pt:a[0],tp:a[1],tx:a[2],src:"ia"});if(a.length>3)d.back={en:a[3],pt:a[4],tp:a[5],tx:a[6]}}
-  else{try{const r=await fetch("https://api.scryfall.com/cards/search?q="+encodeURIComponent('!"'+name+'" lang:pt')+"&unique=prints");if(r.ok){const j=await r.json();const c=j.data[0];const f=c.card_faces?c.card_faces[0]:c;if(f.printed_name){Object.assign(d,{pt:f.printed_name,tp:f.printed_type_line||"",tx:f.printed_text||"",src:"impressa"})}}}catch(e){}}
-  if(!d.src)d.src=DECK.includes(name)?"fora":"nao";d.note=NOTE[name];
+  if(!d.src)d.src="nao";d.note=NOTE[name];
   cache.set(name,d);return d;
 }
-function render(){
-  const d=shown,box=$("res");box.replaceChildren();if(!d)return;
-  const lab={arena:"Oficial · MTG Arena",impressa:"Oficial · impressa em PT",nao:"Sem tradução nesta versão de teste",fora:"Sem tradução oficial: carta não está no Arena",ia:"Tradução por IA · não oficial"}[d.src];
-  box.append(el("span","src "+d.src,lab));
-  const en=showEn||d.src==="nao"||d.src==="fora";
-  box.append(el("h2",null,en?d.en:d.pt),el("div","en",en?(d.pt||""):d.en),el("div","ty",en?(d.te||""):d.tp));
-  const tx=el("div","tx");tx.append(el("p",null,en?(d.ten||""):d.tx));box.append(tx);
-  if(d.back&&!en){box.append(el("div","ty",d.back.pt+" · "+d.back.tp));const b=el("div","tx");b.append(el("p",null,d.back.tx));box.append(b)}
+const LAB={arena:"Oficial · MTG Arena",impressa:"Oficial · impressa em PT",ia:"Tradução por IA · não oficial",nao:"Ainda sem tradução em português"};
+function fill(box){
+  const d=shown;box.replaceChildren();if(!d)return;
+  const en=showEn||d.src==="nao";
+  box.append(el("span","src "+d.src,LAB[d.src]),el("div","nm",en?d.en:d.pt),el("div","en",en?(d.src==="nao"?"":d.pt):d.en),el("div","ty",en?(d.te||""):d.tp));
+  if(en&&!d.ten)box.append(el("p","empty","O texto em inglês precisa de internet."));
+  box.append(rich(en?(d.ten||""):d.tx));
+  if(d.back&&!en){box.append(el("div","ty",d.back.pt+" · "+d.back.tp),rich(d.back.tx))}
   if(d.note)box.append(el("p","nota",d.note));
 }
+function render(){fill($("res"));fill($("res2"));const t=showEn?"Ver em português":"Ver em inglês";$("lang").textContent=t;$("lang2").textContent=showEn?"Português":"Inglês"}
+async function showCard(name,fromScan){
+  shown=await info(name);showEn=false;render();
+  hist=[name,...hist.filter(h=>h!==name)].slice(0,10);
+  $("hist").replaceChildren(...hist.map(h=>{const b=el("button",null,(cache.get(h)||{}).pt||h);b.dataset.n=h;return b}));
+  if(mode==="c"){$("read").classList.add("on");$("read").querySelector(".body").scrollTop=0;setLive(false)}
+  else if(!fromScan)openSheet(true);
+  if(fromScan&&navigator.vibrate)navigator.vibrate(30);
+}
+function setLive(on){live=on;$("pause").textContent=on?"❚❚":"▶";$("pause").setAttribute("aria-label",on?"Pausar leitura":"Continuar leitura");if(!on)state("ok",mode==="c"?"Leitura congelada":"Pausado");else{streak=0;last=null;state("","Procurando o nome da carta…")}}
+function setMode(m){mode=m;try{localStorage.setItem("modo",m)}catch(e){}
+  document.querySelectorAll("[data-mode]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.mode===m)));
+  $("app").classList.toggle("mode-c",m==="c");
+  if(m==="a"){$("read").classList.remove("on")}
+}
+/* painel: toque ou arraste */
+const sheet=$("sheet");let dragY=null,startT=0;
+function openSheet(o){sheet.classList.toggle("open",o)}
+$("handle").addEventListener("pointerdown",e=>{dragY=e.clientY;startT=sheet.classList.contains("open")?0:sheet.offsetHeight-150;sheet.classList.add("drag");$("handle").setPointerCapture(e.pointerId)});
+$("handle").addEventListener("pointermove",e=>{if(dragY==null)return;const y=Math.max(0,Math.min(sheet.offsetHeight-150,startT+e.clientY-dragY));sheet.style.transform=`translateY(${y}px)`});
+$("handle").addEventListener("pointerup",e=>{if(dragY==null)return;const dy=e.clientY-dragY;sheet.classList.remove("drag");sheet.style.transform="";
+  if(Math.abs(dy)<6)openSheet(!sheet.classList.contains("open"));else openSheet(dy<0);dragY=null});
+$("handle").addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();openSheet(!sheet.classList.contains("open"))}});
 async function loop(){
   if(!live||busy||!worker){requestAnimationFrame(loop);return}
   busy=true;
-  const v=$("v"),cb=$("cam").getBoundingClientRect(),fr={left:cb.left,top:cb.top,width:cb.width,height:cb.height*.8};
+  const v=$("v"),cb=$("app").getBoundingClientRect(),fr={left:cb.left,top:cb.top,width:cb.width,height:cb.height*.8};
   const vw=v.videoWidth,vh=v.videoHeight;
   if(vw){
     const s=Math.max(cb.width/vw,cb.height/vh),ox=(cb.width-vw*s)/2,oy=(cb.height-vh*s)/2;
@@ -136,15 +237,15 @@ async function loop(){
       let m=null,raw="",conf=null;for(const ln of (data.lines||[])){const t=ln.text.trim().replace(/\s+/g," ");if(norm(t).length<4)continue;const b=best(t);if(!b)continue;const need=norm(t).length<=6?.95:.85;if(b.score<need)continue;if(!m||b.score>m.score+.03||(Math.abs(b.score-m.score)<=.03&&ln.bbox.y0<m.y)){m=b;m.y=ln.bbox.y0;raw=t;conf=ln.confidence}}
       if(!raw)raw=data.text.trim().replace(/\s+/g," ").slice(0,60);
       metrics(raw,conf,m);
-      if(m&&conf>=50){
+      if(live&&m&&conf>=50){
         streak=(last===m.name)?streak+1:1;last=m.name;
-        if(streak>=2&&(!shown||shown.en!==m.name)){state("ok","Carta encontrada");shown=await info(m.name);render();if(navigator.vibrate)navigator.vibrate(30)}
-        else if(streak>=2)state("ok","Carta encontrada");
-      }else{streak=0;last=null;state("far",shown?"Procurando outra carta…":"Procurando o nome da carta…")}
-    }catch(e){state("far","Erro na leitura")}
+        if(streak>=2){state("ok","Carta encontrada");if(!shown||shown.en!==m.name||mode==="c")await showCard(m.name,true)}
+      }else if(live){streak=0;last=null;state("",shown?"Procurando outra carta…":"Procurando o nome da carta…")}
+    }catch(e){state("","Erro na leitura")}
   }
   busy=false;requestAnimationFrame(loop);
 }
+document.querySelectorAll("[data-mode]").forEach(b=>b.addEventListener("click",()=>setMode(b.dataset.mode)));
 $("go").addEventListener("click",async()=>{
   $("go").disabled=true;
   try{
@@ -161,19 +262,33 @@ $("go").addEventListener("click",async()=>{
     $("load").textContent="Carregando leitor de texto (só na primeira vez demora)…";
     worker=await Tesseract.createWorker("eng");
     await worker.setParameters({tessedit_pageseg_mode:"11",tessedit_char_whitelist:"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz,'- "});
-    $("start").remove();state("","Procurando o nome da carta…");metrics();loop();
+    $("start").remove();setLive(true);metrics();loop();
   }catch(e){$("load").textContent="Não consegui abrir: "+e.message+". Confira a permissão da câmera no navegador.";$("go").disabled=false}
 });
-$("pause").addEventListener("click",()=>{live=!live;$("pause").textContent=live?"Pausar":"Continuar leitura";if(!live)state("ok","Pausado")});
+$("pause").addEventListener("click",()=>setLive(!live));
+$("again").addEventListener("click",()=>{$("read").classList.remove("on");setLive(true)});
+$("lang").addEventListener("click",()=>{showEn=!showEn;render()});
+$("lang2").addEventListener("click",()=>{showEn=!showEn;render()});
+$("hist").addEventListener("click",e=>{const b=e.target.closest("button[data-n]");if(b){setLive(false);showCard(b.dataset.n)}});
+const PTN=()=>Object.entries(ARENA).map(([en,a])=>[norm(a[0]),en]).concat(Object.entries(PRINT).map(([en,p])=>[norm(p.pt.faces[0].name||""),en]));
+let ptIndex=null;
+$("q").addEventListener("input",e=>{
+  const v=norm(e.target.value.trim());const ul=$("sug");if(v.length<2){ul.replaceChildren();return}
+  if(!ptIndex)ptIndex=PTN();
+  const hits=[];for(const n of NAMES){if(norm(n).includes(v)){hits.push(n);if(hits.length>=6)break}}
+  if(hits.length<6)for(const [k,en] of ptIndex){if(k.includes(v)&&!hits.includes(en)){hits.push(en);if(hits.length>=6)break}}
+  ul.replaceChildren(...hits.map(n=>{const li=el("li"),b=el("button",null,n+(ARENA[n]?" · "+ARENA[n][0]:""));b.dataset.n=n;li.append(b);return li}));
+  if(!hits.length)ul.append(el("li","empty","Nenhuma carta com esse nome."));
+});
+$("sug").addEventListener("click",e=>{const b=e.target.closest("button[data-n]");if(b){setLive(false);$("q").value="";$("sug").replaceChildren();showCard(b.dataset.n)}});
 const getj=u=>fetch(u).then(r=>r.ok?r.json():{}).catch(()=>({}));
 const DATA=Promise.all([getj("dados/arena_pt.json"),getj("dados/impressas_pt.json"),getj("dados/scryfall_yshtola.json"),getj("dados/ia_yshtola.json")]).then(([a,imp,sy,ia])=>{
   Object.assign(ARENA,a);PRINT=Object.assign({},imp,sy);IA=ia;
-  $("cnt0").textContent=`Banco no celular: ${Object.keys(ARENA).length.toLocaleString("pt-BR")} cartas do Arena e ${Object.keys(PRINT).length.toLocaleString("pt-BR")} impressas em português.`;
+  if(!NAMES.length){NAMES=[...new Set([...Object.keys(ARENA),...Object.keys(PRINT),...Object.keys(IA)])];KEYS=NAMES.map(norm)}
+  const c=$("cnt0");if(c)c.textContent=`Banco no celular: ${(Object.keys(ARENA).length+Object.keys(PRINT).length).toLocaleString("pt-BR")} cartas em português.`;
 });
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
-DATA.then(()=>{$("deck").insertAdjacentHTML("beforeend",DECK.map(n=>`<option>${n.replace(/&/g,"&amp;").replace(/</g,"&lt;")}</option>`).join(""))}).catch(()=>{});
-$("deck").addEventListener("change",async e=>{const n=e.target.value;if(!n)return;if(live)$("pause").click();shown=await info(n);render();$("res").scrollIntoView({behavior:"smooth"})});
-$("lang").addEventListener("click",()=>{showEn=!showEn;$("lang").textContent=showEn?"Ver em português":"Ver em inglês";render()});
+setMode(mode);
 }
 </script>
 </body>
