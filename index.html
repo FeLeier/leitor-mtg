@@ -174,7 +174,7 @@ const NOTE={
 let IA={},PRINT={};
 const $=id=>document.getElementById(id);
 const norm=s=>s.toLowerCase().normalize("NFD").replace(/[^a-z0-9]/g,"");
-let NAMES=[],KEYS=[],worker=null,live=true,busy=false,times=[],reads=0,last=null,streak=0,shown=null,showEn=false,hist=[];
+let pass=0,lastT=0,NAMES=[],KEYS=[],worker=null,live=true,busy=false,times=[],reads=0,last=null,streak=0,shown=null,showEn=false,hist=[];
 let mode="a";try{mode=localStorage.getItem("modo")||"a"}catch(e){}
 const cache=new Map();
 function lev(a,b){if(Math.abs(a.length-b.length)>4)return 99;const m=a.length,n=b.length;let p=Array(n+1).fill(0).map((_,j)=>j);for(let i=1;i<=m;i++){const q=[i];for(let j=1;j<=n;j++)q[j]=Math.min(p[j]+1,q[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=q}return p[n]}
@@ -182,7 +182,7 @@ function best(t){const k=norm(t);if(k.length<3)return null;let bi=-1,bd=99;for(l
 function state(c,m){$("app").classList.toggle("ok",c==="ok");$("st").textContent=m}
 function el(tag,cls,txt){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
 function rich(text){const p=el("div","tx");for(const para of String(text||"").split("\n")){const q=el("p");for(const part of para.split(/(\{[^}]+\})/)){const m=part.match(/^\{([^}]+)\}$/);if(m){const s=el("span","m "+m[1].replace(/[^A-Z]/g,"").slice(0,1),m[1]==="T"?"↷":m[1]);q.append(s)}else if(part)q.append(document.createTextNode(part))}p.append(q)}return p}
-function metrics(raw,conf,m){const avg=times.length?Math.round(times.reduce((a,b)=>a+b,0)/times.length):0;const rows=[["Leituras",reads],["Tempo da última",(times.at(-1)||0)+" ms"],["Tempo médio",avg+" ms"],["Texto lido",raw||"…"],["Confiança",conf==null?"…":Math.round(conf)+"%"],["Melhor nome",m?m.name+" ("+Math.round(m.score*100)+"%)":"…"]];$("met").replaceChildren(...rows.flatMap(([a,b])=>[el("span",null,a),el("b",null,String(b))]))}
+function metrics(raw,conf,m){const avg=times.length?Math.round(times.reduce((a,b)=>a+b,0)/times.length):0;const rows=[["Leituras",reads],["Tempo da última",(times.at(-1)||0)+" ms"],["Tempo médio",avg+" ms"],["Texto lido",raw||"…"],["Confiança",conf==null?"…":Math.round(conf)+"%"],["Melhor nome",m?m.name+" ("+Math.round(m.score*100)+"%)":"…"],["Passada",pass===0?"imagem toda":"centro ampliado"]];$("met").replaceChildren(...rows.flatMap(([a,b])=>[el("span",null,a),el("b",null,String(b))]))}
 async function info(name){
   if(cache.has(name))return cache.get(name);
   let d={en:name};
@@ -241,12 +241,15 @@ $("handle").addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.pr
 async function loop(){
   if(!live||busy||!worker){requestAnimationFrame(loop);return}
   busy=true;
-  const v=$("v"),cb=$("app").getBoundingClientRect(),fr={left:cb.left,top:cb.top,width:cb.width,height:cb.height*.8};
+  const v=$("v"),cb=$("app").getBoundingClientRect();pass=(pass+1)%2;
+  // passada 0: imagem toda (carta longe). passada 1: recorte do centro ampliado (carta perto).
+  const R=pass===0?[0,0,1,.8]:[.08,.08,.84,.5];
+  const fr={left:cb.left+cb.width*R[0],top:cb.top+cb.height*R[1],width:cb.width*R[2],height:cb.height*R[3]};
   const vw=v.videoWidth,vh=v.videoHeight;
   if(vw){
     const s=Math.max(cb.width/vw,cb.height/vh),ox=(cb.width-vw*s)/2,oy=(cb.height-vh*s)/2;
     const sx=(fr.left-cb.left-ox)/s,sy=(fr.top-cb.top-oy)/s,sw=fr.width/s,sh=fr.height/s;
-    const cv=document.createElement("canvas");const sc=Math.min(1.6,Math.max(.6,1500/sw));cv.width=sw*sc;cv.height=sh*sc;
+    const cv=document.createElement("canvas");const sc=pass===0?Math.min(1.6,Math.max(.6,1500/sw)):Math.min(3,Math.max(1,1800/sw));cv.width=sw*sc;cv.height=sh*sc;
     const g=cv.getContext("2d");g.filter="grayscale(1) contrast(1.4)";g.drawImage(v,sx,sy,sw,sh,0,0,cv.width,cv.height);
     const t0=performance.now();
     try{
@@ -256,9 +259,9 @@ async function loop(){
       if(!raw)raw=data.text.trim().replace(/\s+/g," ").slice(0,60);
       metrics(raw,conf,m);
       if(live&&m&&conf>=50){
-        streak=(last===m.name)?streak+1:1;last=m.name;
+        const now=performance.now();streak=(last===m.name&&now-lastT<2500)?streak+1:1;last=m.name;lastT=now;
         if(streak>=2){state("ok","Carta encontrada");if(!shown||shown.en!==m.name||mode==="c")await showCard(m.name,true)}
-      }else if(live){streak=0;last=null;state("",shown?"Procurando outra carta…":"Procurando o nome da carta…")}
+      }else if(live&&performance.now()-lastT>2500){streak=0;last=null;state("",shown?"Procurando outra carta…":"Procurando o nome da carta…")}
     }catch(e){state("","Erro na leitura")}
   }
   busy=false;requestAnimationFrame(loop);
@@ -270,6 +273,7 @@ $("go").addEventListener("click",async()=>{
     $("load").textContent="Abrindo câmera…";
     const stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment",width:{ideal:1920},height:{ideal:1080}},audio:false});
     $("v").srcObject=stream;await $("v").play();
+    try{const tr=stream.getVideoTracks()[0];const cap=tr.getCapabilities?tr.getCapabilities():{};if(cap.focusMode&&cap.focusMode.includes("continuous"))await tr.applyConstraints({advanced:[{focusMode:"continuous"}]})}catch(e){}
     $("load").textContent="Carregando o banco de cartas (só na primeira vez demora)…";
     await DATA;
     let names=null;
