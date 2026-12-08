@@ -25,7 +25,9 @@ button{font:inherit;min-height:46px;padding:0 20px;border-radius:12px;border:1px
 button.pri{background:var(--acc);color:#04201b;border-color:var(--acc);font-weight:600}
 .res{padding:16px 18px}
 .src{display:inline-block;font-size:13px;font-weight:600;border-radius:99px;padding:3px 10px;background:#6ea8ff22;color:#9cc2ff}
-.src.impressa{background:#38e1c61f;color:var(--acc)}.src.nao{background:#ffb54722;color:var(--warn)}
+.src.impressa{background:#38e1c61f;color:var(--acc)}.src.nao,.src.fora{background:#ffb54722;color:var(--warn)}
+.nota{margin:10px 0 0;padding:10px 12px;border-radius:10px;background:#ff6b6b1c;color:#ffb3b3;font-size:15px}
+.deck{padding:0 18px 14px}.deck select{width:100%;min-height:46px;font:inherit;font-size:16px;color:var(--ink);background:#0f1416;border:1px solid var(--line);border-radius:12px;padding:0 10px}
 .res h2{font:700 24px/1.15 Cinzel,serif;margin:8px 0 2px}
 .en{color:var(--mute);font-size:14px}
 .ty{margin:10px 0;padding:6px 0;border-block:1px solid var(--line);font-weight:500}
@@ -50,8 +52,9 @@ button.pri{background:var(--acc);color:#04201b;border-color:var(--acc);font-weig
 </div>
 <section class="res" id="res" aria-live="polite"></section>
 <div class="bar"><button id="pause">Pausar</button><button id="lang">Ver em inglês</button></div>
+<div class="deck"><select id="deck" aria-label="Ver carta do deck da Y'shtola"><option value="">Deck da Y'shtola: escolher carta sem câmera</option></select></div>
 <div class="met" id="met"></div>
-<p class="small">Versão de teste: lista de nomes e textos impressos vêm do Scryfall; 13 cartas trazem o texto do MTG Arena. Não é um produto oficial da Wizards of the Coast. Magic: The Gathering é marca da Wizards of the Coast LLC.</p>
+<p class="small">Versão de teste: lista de nomes e textos impressos vêm do Scryfall; as cartas do deck da Y'shtola e mais 13 de amostra trazem o texto do MTG Arena. Não é um produto oficial da Wizards of the Coast. Magic: The Gathering é marca da Wizards of the Coast LLC.</p>
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js"></script>
 <script>
 {
@@ -70,6 +73,15 @@ const ARENA={
 "Golbez, Crystal Collector":["Golbez, Colecionador de Cristais","Criatura Lendária — Humano Mago","Toda vez que um artefato que você controla entrar, use vigiar 1.\nNo início de sua etapa final, se você controlar quatro ou mais artefatos, devolva à sua mão o card de criatura alvo de seu cemitério. Em seguida, se você controla oito ou mais artefatos, cada oponente perde uma quantidade de pontos de vida igual ao poder daquele card."],
 "Narset, Jeskai Waymaster":["Narset, Mestra dos Caminhos Jeskai","Criatura Lendária — Humano Monge","No início da sua etapa final, você pode descartar um card. Se fizer isso, compre uma quantidade de cards igual ao número de mágicas que você conjurou neste turno."]
 };
+const NOTE={
+"Prairie Stream":"Erro no Arena: o inglês diz que entra virado a menos que você controle DOIS OU MAIS terrenos básicos. O português diz \"dois outros terrenos básicos ou menos\", que é o contrário.",
+"Sunken Hollow":"Erro no Arena: o inglês diz que entra virado a menos que você controle DOIS OU MAIS terrenos básicos. O português diz \"dois outros terrenos básicos ou menos\", que é o contrário.",
+"Exsanguinate":"Tradução ambígua: você ganha a vida que os OPONENTES perderam, não a que \"você perdeu\".",
+"Tataru Taru":"Detalhe: a habilidade deveria ser \"Secretária dos Herdeiros\" (Tataru é mulher); o Arena escreveu \"Secretário\".",
+"Lingering Souls":"Detalhe de concordância: o certo seria \"fichas de criatura Espírito brancas\".",
+"Narset, Jeskai Waymaster":"Erro no Arena: o inglês diz descartar a MÃO inteira; o português diz descartar \"um card\"."
+};
+const DECK=["Alisaie Leveilleur","Alphinaud Leveilleur","Arcane Sanctum","Arcane Signet","Archaeomancer's Map","Archmage Emeritus","Ardbert, Warrior of Darkness","Ash Barrens","Astrologian's Planisphere","Authority of the Consuls","Baleful Strix","Bastion of Remembrance","Blue Mage's Cane","Champions from Beyond","Choked Estuary","Circle of Power","Cleansing Nova","Command Tower","Contaminated Aquifer","Coveted Jewel","Crux of Fate","Cut a Deal","Dancer's Chakrams","Darkwater Catacombs","Demolition Field","Desolate Mire","Dig Through Time","Drowned Catacomb","Emet-Selch of the Third Seat","Estinien Varlineau","Evolving Wilds","Exotic Orchard","Exsanguinate","Eye of Nidhogg","Fandaniel, Telophoroi Ascian","Fetid Heath","Final Judgment","G'raha Tia, Scion Reborn","Glacial Fortress","Hermes, Overseer of Elpis","Hildibrand Manderville","Hraesvelgr of the First Brood","Hypnotic Sprite","Idyllic Beachfront","Into the Story","Isolated Chapel","Krile Baldesion","Lethal Scheme","Lingering Souls","Lyse Hext","Murderous Rider","Observed Stasis","Papalymo Totolymo","Path of Ancestry","Port Town","Prairie Stream","Propaganda","Reaper's Scythe","Relic of Legends","Rite of Replication","Sage's Nouliths","Scavenger Grounds","Shineshadow Snarl","Skycloud Expanse","Snuff Out","Sol Ring","Sublime Epiphany","Summon: Good King Mog XII","Sunken Hollow","Sunken Ruins","Sunlit Marsh","Swords to Plowshares","Syphon Mind","Talisman of Dominance","Talisman of Hierarchy","Talisman of Progress","Tataru Taru","Temple of the False God","Thancred Waters","Thought Vessel","Tome of Legends","Torrential Gearhulk","Transpose","Underground River","Urianger Augurelt","Vindicate","Void Rend","White Auracite","Y'shtola, Night's Blessed"];
 const $=id=>document.getElementById(id);
 const norm=s=>s.toLowerCase().normalize("NFD").replace(/[^a-z0-9]/g,"");
 let NAMES=[],KEYS=[],worker=null,live=true,busy=false,times=[],reads=0,last=null,streak=0,shown=null,showEn=false;
@@ -85,18 +97,20 @@ async function info(name){
   if(cache.has(name))return cache.get(name);
   let d={en:name};
   try{const r=await fetch("https://api.scryfall.com/cards/named?exact="+encodeURIComponent(name));const j=await r.json();const f=j.card_faces?j.card_faces[0]:j;d.te=f.type_line;d.ten=f.oracle_text||""}catch(e){}
-  if(ARENA[name]){const a=ARENA[name];Object.assign(d,{pt:a[0],tp:a[1],tx:a[2],src:"arena"})}
+  if(ARENA[name]){const a=ARENA[name];Object.assign(d,{pt:a[0],tp:a[1],tx:a[2],src:"arena"});if(a.length>3)d.back={en:a[3],pt:a[4],tp:a[5],tx:a[6]}}
   else{try{const r=await fetch("https://api.scryfall.com/cards/search?q="+encodeURIComponent('!"'+name+'" lang:pt')+"&unique=prints");if(r.ok){const j=await r.json();const c=j.data[0];const f=c.card_faces?c.card_faces[0]:c;if(f.printed_name){Object.assign(d,{pt:f.printed_name,tp:f.printed_type_line||"",tx:f.printed_text||"",src:"impressa"})}}}catch(e){}}
-  if(!d.src)d.src="nao";
+  if(!d.src)d.src=DECK.includes(name)?"fora":"nao";d.note=NOTE[name];
   cache.set(name,d);return d;
 }
 function render(){
   const d=shown,box=$("res");box.replaceChildren();if(!d)return;
-  const lab={arena:"Oficial · MTG Arena",impressa:"Oficial · impressa em PT",nao:"Sem tradução nesta versão de teste"}[d.src];
+  const lab={arena:"Oficial · MTG Arena",impressa:"Oficial · impressa em PT",nao:"Sem tradução nesta versão de teste",fora:"Sem tradução oficial: carta não está no Arena"}[d.src];
   box.append(el("span","src "+d.src,lab));
-  const en=showEn||d.src==="nao";
+  const en=showEn||d.src==="nao"||d.src==="fora";
   box.append(el("h2",null,en?d.en:d.pt),el("div","en",en?(d.pt||""):d.en),el("div","ty",en?(d.te||""):d.tp));
   const tx=el("div","tx");tx.append(el("p",null,en?(d.ten||""):d.tx));box.append(tx);
+  if(d.back&&!en){box.append(el("div","ty",d.back.pt+" · "+d.back.tp));const b=el("div","tx");b.append(el("p",null,d.back.tx));box.append(b)}
+  if(d.note)box.append(el("p","nota",d.note));
 }
 async function loop(){
   if(!live||busy||!worker){requestAnimationFrame(loop);return}
@@ -140,6 +154,8 @@ $("go").addEventListener("click",async()=>{
   }catch(e){$("load").textContent="Não consegui abrir: "+e.message+". Confira a permissão da câmera no navegador.";$("go").disabled=false}
 });
 $("pause").addEventListener("click",()=>{live=!live;$("pause").textContent=live?"Pausar":"Continuar leitura";if(!live)state("ok","Pausado")});
+fetch("dados/yshtola.json").then(r=>r.json()).then(j=>{Object.assign(ARENA,j);$("deck").insertAdjacentHTML("beforeend",DECK.map(n=>`<option>${n.replace(/&/g,"&amp;").replace(/</g,"&lt;")}</option>`).join(""))}).catch(()=>{});
+$("deck").addEventListener("change",async e=>{const n=e.target.value;if(!n)return;if(live)$("pause").click();shown=await info(n);render();$("res").scrollIntoView({behavior:"smooth"})});
 $("lang").addEventListener("click",()=>{showEn=!showEn;$("lang").textContent=showEn?"Ver em português":"Ver em inglês";render()});
 }
 </script>
