@@ -1,0 +1,15 @@
+name: Teste de modelos de arte
+on:
+  push:
+    paths: ["ferramentas/arte/experimento.mjs"]
+  workflow_dispatch:
+jobs:
+  teste:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: cd ferramentas/arte && npm install --no-audit --no-fund
+      - run: node ferramentas/arte/experimento.mjs

@@ -1,7 +1,7 @@
 name: Índice de artes (reconhecer pela imagem)
 on:
   push:
-    paths: ["ferramentas/arte/**"]
+    paths: ["ferramentas/arte/indice.mjs", "ferramentas/arte/config.json"]
   workflow_dispatch:
 permissions:
   contents: write
