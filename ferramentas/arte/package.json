@@ -1,0 +1,2 @@
+{ "name": "indice-arte", "private": true, "type": "module",
+  "dependencies": { "@huggingface/transformers": "4.3.2", "sharp": "^0.34.0" } }

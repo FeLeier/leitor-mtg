@@ -1,0 +1,24 @@
+name: Índice de artes (reconhecer pela imagem)
+on:
+  push:
+    paths: ["ferramentas/arte/**"]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  arte:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: cd ferramentas/arte && npm install --no-audit --no-fund
+      - run: node ferramentas/arte/indice.mjs dados/arte
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add dados/arte
+          git diff --cached --quiet || git commit -m "Índice de artes atualizado"
+          git pull --rebase
+          git push
