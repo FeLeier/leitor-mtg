@@ -1,0 +1,17 @@
+name: Teste da arte no navegador
+on:
+  workflow_run:
+    workflows: ["Índice de artes (reconhecer pela imagem)"]
+    types: [completed]
+  workflow_dispatch:
+jobs:
+  teste:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: main }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: mkdir -p /tmp/pw && cd /tmp/pw && npm init -y >/dev/null && npm i playwright@1 && npx playwright install --with-deps chromium
+      - run: cp ferramentas/arte/teste_navegador.mjs /tmp/pw/t.mjs && node /tmp/pw/t.mjs
