@@ -3,9 +3,11 @@
 import fs from "node:fs";
 import zlib from "node:zlib";
 import sharp from "sharp";
-import { AutoProcessor, CLIPVisionModelWithProjection, RawImage } from "@huggingface/transformers";
+import { AutoProcessor, AutoModel, RawImage } from "@huggingface/transformers";
 
-const MODEL = "Xenova/mobileclip_s0", DTYPE = "q8";
+const MODEL = "Xenova/dinov2-small", DTYPE = "q8";
+// região da arte dentro da carta (x, y, largura, altura), achatada para quadrado 256x256
+const ART = [0.08, 0.11, 0.84, 0.45];
 const cfg = JSON.parse(fs.readFileSync(new URL("./config.json", import.meta.url)));
 const OUT = process.argv[2] || "dados/arte";
 const H = { "User-Agent": "LeitorMTG/0.1 (indice de artes)", Accept: "application/json;q=0.9,*/*;q=0.8" };
@@ -42,23 +44,30 @@ if (cfg.limite) { rows = rows.sort(() => Math.random() - .5).slice(0, cfg.limite
 
 // 2. modelo
 const processor = await AutoProcessor.from_pretrained(MODEL);
-const model = await CLIPVisionModelWithProjection.from_pretrained(MODEL, { dtype: DTYPE });
+const model = await AutoModel.from_pretrained(MODEL, { dtype: DTYPE });
 async function embed(buf) {
-  const { data, info } = await sharp(buf).removeAlpha().raw().toBuffer({ resolveWithObject: true });
+  const m = await sharp(buf).metadata();
+  const { data, info } = await sharp(buf).removeAlpha().extract({ left: Math.round(m.width * ART[0]), top: Math.round(m.height * ART[1]), width: Math.round(m.width * ART[2]), height: Math.round(m.height * ART[3]) })
+    .resize(256, 256, { fit: "fill" }).raw().toBuffer({ resolveWithObject: true });
   const img = new RawImage(new Uint8ClampedArray(data), info.width, info.height, 3);
-  const inp = await processor(img);
-  const { image_embeds } = await model(inp);
-  return image_embeds.normalize().data;
+  const { last_hidden_state: h } = await model(await processor(img));
+  const [, T, D] = h.dims, d = h.data, v = new Float32Array(D);
+  for (let t = 1; t < T; t++) for (let k = 0; k < D; k++) v[k] += d[t * D + k];
+  let n = 0; for (let k = 0; k < D; k++) n += v[k] * v[k]; n = Math.sqrt(n) || 1;
+  for (let k = 0; k < D; k++) v[k] /= n;
+  return v;
 }
 
 // 3. baixar e calcular (downloads em paralelo, cálculo em sequência)
 const N = rows.length; let DIM = 0, E = null;
 const imgs = new Array(N); let next = 0, done = 0, fail = 0;
-async function dl() { while (next < N) { const i = next++; try { imgs[i] = await get(rows[i].url); } catch (e) { imgs[i] = null; } } }
+let cur = 0;
+async function dl() { while (next < N) { while (next - cur > 300) await sleep(50); const i = next++; try { imgs[i] = await get(rows[i].url); } catch (e) { imgs[i] = null; } } }
 const dls = Promise.all(Array.from({ length: 6 }, dl));
 const t0 = Date.now(); let tEmb = 0;
 const keep = [];
 for (let i = 0; i < N; i++) {
+  cur = i;
   while (imgs[i] === undefined) await sleep(20);
   const b = imgs[i]; imgs[i] = 0;
   if (!b) { fail++; continue; }
@@ -83,7 +92,7 @@ const ids = new Uint16Array(keep.map(i => nid.get(rows[i].name)));
 fs.mkdirSync(OUT, { recursive: true });
 fs.writeFileSync(OUT + "/vetores.bin", Buffer.from(Q.buffer));
 fs.writeFileSync(OUT + "/ids.bin", Buffer.from(ids.buffer));
-const meta = { modelo: MODEL, dtype: DTYPE, dim: DIM, escala: scale, linhas: keep.length, nomes: names, gerado: new Date().toISOString(), teste: !!cfg.limite };
+const meta = { modelo: MODEL, dtype: DTYPE, arte: ART, vetor: "media", dim: DIM, escala: scale, linhas: keep.length, nomes: names, gerado: new Date().toISOString(), teste: !!cfg.limite };
 fs.writeFileSync(OUT + "/meta.json", JSON.stringify(meta));
 
 // 5. avaliação: imita a foto da câmera (fundo, giro, desfoque, luz, JPEG) e confere se acha a carta certa
@@ -100,26 +109,27 @@ const rnd = (a, b) => a + Math.random() * (b - a);
 for (let k = 0; k < A; k++) {
   const r = keep[Math.floor(Math.random() * keep.length)];
   const buf = await get(rows[r].url);
-  const fill = rnd(.7, 1); // quanto da moldura a carta ocupa
+  const forte = k % 2 === 0;
+  const fill = forte ? rnd(.7, 1) : rnd(.9, 1); // quanto da moldura a carta ocupa
   const W = 400, Hh = Math.round(W * 88 / 63);
   const cw = Math.round(W * fill), ch = Math.round(cw * 88 / 63);
-  const card = await sharp(buf).resize(cw, ch).rotate(rnd(-5, 5), { background: { r: rnd(0, 255) | 0, g: rnd(0, 255) | 0, b: rnd(0, 255) | 0 } }).toBuffer();
+  const card = await sharp(buf).resize(cw, ch).rotate(forte ? rnd(-5, 5) : rnd(-2, 2), { background: { r: rnd(0, 255) | 0, g: rnd(0, 255) | 0, b: rnd(0, 255) | 0 } }).toBuffer();
   const meta2 = await sharp(card).metadata();
   const bg = { r: rnd(20, 200) | 0, g: rnd(20, 200) | 0, b: rnd(20, 200) | 0 };
-  const left = Math.max(0, Math.round((W - meta2.width) / 2 + rnd(-.05, .05) * W)), top = Math.max(0, Math.round((Hh - meta2.height) / 2 + rnd(-.05, .05) * Hh));
+  const left = Math.max(0, Math.round((W - meta2.width) / 2 + rnd(-.05, .05) * W * (forte ? 1 : .4))), top = Math.max(0, Math.round((Hh - meta2.height) / 2 + rnd(-.05, .05) * Hh * (forte ? 1 : .4)));
   let scene = await sharp({ create: { width: W + meta2.width, height: Hh + meta2.height, channels: 3, background: bg } }).composite([{ input: card, left, top }]).png().toBuffer();
   scene = await sharp(scene).extract({ left: 0, top: 0, width: W, height: Hh })
     .modulate({ brightness: rnd(.6, 1.3) }).blur(rnd(.3, 1.8)).jpeg({ quality: 55 }).toBuffer();
   const t = Date.now(); const q = await embed(scene); const te = Date.now() - t;
   const s = search(q);
-  res.push({ ok: names[s.n] === rows[r].name, s1: +s.s1.toFixed(3), m: +(s.s1 - s.s2).toFixed(3), fill: +fill.toFixed(2), ms: te });
+  res.push({ forte, ok: names[s.n] === rows[r].name, s1: +s.s1.toFixed(3), m: +(s.s1 - s.s2).toFixed(3), fill: +fill.toFixed(2), ms: te });
 }
 const ok = res.filter(x => x.ok).length;
 const pct = (a, p) => { const s = [...a].sort((x, y) => x - y); return s.length ? s[Math.floor(p * (s.length - 1))] : null; };
-const resumo = { linhas: keep.length, testes: A, acertos: ok,
+const resumo = { linhas: keep.length, testes: A, acertos: ok, acerto_leve: res.filter(x => !x.forte && x.ok).length + "/" + res.filter(x => !x.forte).length, acerto_forte: res.filter(x => x.forte && x.ok).length + "/" + res.filter(x => x.forte).length, ms_medio: Math.round(res.reduce((a, x) => a + x.ms, 0) / Math.max(1, res.length)),
   s1_certo: [.1, .5, .9].map(p => pct(res.filter(x => x.ok).map(x => x.s1), p)), s1_errado: [.1, .5, .9].map(p => pct(res.filter(x => !x.ok).map(x => x.s1), p)),
   margem_certo: [.1, .5, .9].map(p => pct(res.filter(x => x.ok).map(x => x.m), p)), margem_errado: [.1, .5, .9].map(p => pct(res.filter(x => !x.ok).map(x => x.m), p)),
-  limiares: [.02, .03, .05, .08].map(m => ({ margem: m, aceitos: res.filter(x => x.m >= m).length, errados_aceitos: res.filter(x => x.m >= m && !x.ok).length })) };
+  limiares: [.02, .03, .04, .05, .08].map(m => ({ margem: m, aceitos: res.filter(x => x.m >= m).length, errados_aceitos: res.filter(x => x.m >= m && !x.ok).length })) };
 console.log(JSON.stringify(resumo, null, 1));
 fs.writeFileSync(OUT + "/avaliacao.json", JSON.stringify({ resumo, res }));
 if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, "```\n" + JSON.stringify(resumo, null, 1) + "\n```\n");
