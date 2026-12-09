@@ -184,7 +184,7 @@ summary{cursor:pointer;min-height:36px;display:flex;align-items:center}
     <div class="row" style="margin-top:12px;justify-content:center;gap:8px"><button id="deckbtn0">Meu deck</button><button id="colbtn0">Minha coleção</button></div>
     <p id="load" style="margin-top:16px"></p>
     <p id="cnt0" style="font-size:13px"></p>
-    <div class="artbox" style="text-align:left;max-width:360px;margin:12px auto 0"><p id="artinfo0"></p><button id="artdl0" style="width:100%"></button></div>
+    <div class="artbox" style="text-align:left;max-width:360px;margin:12px auto 0"><p id="artinfo0"></p><div class="row"><button id="artdl0"></button><button id="artrm0" hidden>Desligar e apagar</button></div></div>
   </div></div>
 
   <section class="scanbar" id="scanbar" aria-label="Escaneando">
@@ -345,11 +345,11 @@ function fmtMB(b){return (b/1048576).toFixed(b<10485760?1:0).replace(".",",")+" 
 let artOn=false;try{artOn=localStorage.getItem("arte")==="1"}catch(e){}
 function drawArt(msg){
   const info=msg||(ART.st==="ready"?`<b>Ligado.</b> ${ART.meta.linhas.toLocaleString("pt-BR")} artes no celular. A câmera reconhece pela imagem e pelo nome ao mesmo tempo.`:
-    ART.st==="loading"?"Preparando…":artOn?"Pacote baixado. Liga quando a câmera abrir.":"Baixe uma vez (cerca de 45 MB, melhor no Wi-Fi) para a câmera reconhecer a carta pela imagem, mais rápido e sem precisar ler o nome.");
+    ART.st==="loading"?"Preparando…":artOn?"Pacote baixado. O reconhecimento pela arte liga uns segundos depois que a câmera abrir.":"Baixe uma vez (cerca de 45 MB, melhor no Wi-Fi) para a câmera reconhecer a carta pela imagem, mais rápido e sem precisar ler o nome.");
   for(const id of ["artinfo","artinfo0"]){const e=$(id);if(e)e.innerHTML=info}
   const lab=artOn?(ART.st==="ready"?"Atualizar pacote":"Pacote baixado ✓"):"Baixar pacote de arte";
   for(const id of ["artdl","artdl0"]){const b=$(id);if(b){b.textContent=lab;b.disabled=ART.st==="loading"||(artOn&&ART.st!=="ready"&&id==="artdl0")}}
-  $("artrm").hidden=!artOn;
+  $("artrm").hidden=!artOn;const r0=$("artrm0");if(r0)r0.hidden=!artOn;
 }
 function artBar(f){const b=$("artbar");if(f==null){b.hidden=true;return}b.hidden=false;b.firstChild.style.width=Math.round(f*100)+"%"}
 async function artFiles(force){
@@ -370,9 +370,12 @@ async function artStart(force){
   if(ART.st==="loading")return;ART.st="loading";drawArt();
   try{
     const {meta,vec,ids}=await artFiles(force);ART.meta=meta;
+    artOn=true;try{localStorage.setItem("arte","1")}catch(e){}
+    // com a câmera ainda fechada, só baixa: o modelo liga depois que a câmera abrir
+    if($("start")){ART.st="off";artBar(null);drawArt();return}
     if(ART.w)ART.w.terminate();
     const w=new Worker(URL.createObjectURL(new Blob([WCODE],{type:"text/javascript"})),{type:"module"});ART.w=w;
-    await new Promise((ok,bad)=>{w.onmessage=e=>{const m=e.data;if(m.t==="ready")ok();else if(m.t==="err")bad(new Error(m.e));else if(m.t==="prog"&&m.n){drawArt("Baixando o modelo de reconhecimento…");artBar(m.l/m.n)}};
+    await new Promise((ok,bad)=>{setTimeout(()=>bad(new Error("demorou demais para carregar")),120000);w.onerror=e=>bad(new Error("o navegador não abriu o leitor de arte"));w.onmessage=e=>{const m=e.data;if(m.t==="ready")ok();else if(m.t==="err")bad(new Error(m.e));else if(m.t==="prog"&&m.n){drawArt("Baixando o modelo de reconhecimento…");artBar(m.l/m.n)}};
       w.postMessage({t:"init",vec,ids,dim:meta.dim,scale:meta.escala,model:meta.modelo,dtype:meta.dtype},[vec,ids])});
     w.onmessage=artMsg;ART.st="ready";artOn=true;try{localStorage.setItem("arte","1")}catch(e){}
     ART.nid=new Map(meta.nomes.map((n,i)=>[n,i]));artAllow();artBar(null);drawArt();artLoop();
@@ -399,7 +402,7 @@ async function artMsg(e){const m=e.data;ART.busy=false;
   requestAnimationFrame(artLoop);
 }
 $("artdl").onclick=$("artdl0").onclick=()=>artStart(artOn&&ART.st==="ready");
-$("artrm").onclick=async()=>{if(ART.w)ART.w.terminate();ART.w=null;ART.st="off";artOn=false;try{localStorage.removeItem("arte");await caches.delete(ARTC)}catch(e){}drawArt()};
+$("artrm0").onclick=$("artrm").onclick=async()=>{if(ART.w)ART.w.terminate();ART.w=null;ART.st="off";artOn=false;try{localStorage.removeItem("arte");await caches.delete(ARTC)}catch(e){}drawArt()};
 drawArt();
 async function loop(){
   if(!live||busy||!worker){requestAnimationFrame(loop);return}
@@ -436,8 +439,9 @@ async function startCam0(){
   $("go").disabled=true;
   try{
     $("load").textContent="Abrindo câmera…";
-    const stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment",width:{ideal:1920},height:{ideal:1080}},audio:false});
-    $("v").srcObject=stream;await $("v").play();
+    const limite=(p,ms,msg)=>Promise.race([p,new Promise((_,bad)=>setTimeout(()=>bad(new Error(msg)),ms))]);
+    const stream=await limite(navigator.mediaDevices.getUserMedia({video:{facingMode:"environment",width:{ideal:1920},height:{ideal:1080}},audio:false}),15000,"a câmera não respondeu. Feche outras abas ou apps que usam a câmera e tente de novo");
+    $("v").srcObject=stream;await limite($("v").play(),4000,"").catch(()=>{});
     try{const tr=stream.getVideoTracks()[0];const cap=tr.getCapabilities?tr.getCapabilities():{};if(cap.focusMode&&cap.focusMode.includes("continuous"))await tr.applyConstraints({advanced:[{focusMode:"continuous"}]})}catch(e){}
     $("load").textContent="Carregando o banco de cartas (só na primeira vez demora)…";
     await DATA;
@@ -449,8 +453,8 @@ async function startCam0(){
     $("load").textContent="Carregando leitor de texto (só na primeira vez demora)…";
     worker=await Tesseract.createWorker("eng");
     await worker.setParameters({tessedit_pageseg_mode:"11",tessedit_char_whitelist:"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz,'- "});
-    $("start").remove();setLive(true);metrics();loop();if(artOn||ART.st==="loading")artStart();
-  }catch(e){$("load").textContent="Não consegui abrir: "+e.message+". Confira a permissão da câmera no navegador.";$("go").disabled=false;throw e}
+    $("start").remove();setLive(true);metrics();loop();if(artOn)setTimeout(()=>artStart(),1500);
+  }catch(e){$("load").textContent="Não consegui abrir: "+e.message+(/câmera não respondeu/.test(e.message)?".":". Confira a permissão da câmera no navegador.");$("go").disabled=false;throw e}
 }
 $("pause").addEventListener("click",()=>setLive(!live));
 $("again").addEventListener("click",()=>{$("read").classList.remove("on");setLive(true)});
