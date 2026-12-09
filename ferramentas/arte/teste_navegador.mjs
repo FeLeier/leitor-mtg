@@ -8,7 +8,7 @@ const srv = http.createServer((q, r) => { let f = path.join(root, decodeURICompo
 const H = { "User-Agent": "LeitorMTG/0.1 (teste)", Accept: "application/json" };
 const names = ["Sol Ring", "Lingering Souls", "Lightning Bolt", "Counterspell", "Llanowar Elves", "Swords to Plowshares", "Arcane Signet", "Cultivate"];
 const imgs = [];
-for (const n of names) { const r = await fetch("https://api.scryfall.com/cards/named?exact=" + encodeURIComponent(n), { headers: H }); const j = await r.json(); const u = j.image_uris.normal; const b = Buffer.from(await (await fetch(u)).arrayBuffer()); imgs.push({ n, b64: "data:image/jpeg;base64," + b.toString("base64") }); await new Promise(r => setTimeout(r, 150)); }
+for (const n of names) { const r = await fetch("https://api.scryfall.com/cards/named?exact=" + encodeURIComponent(n), { headers: H }); const j = await r.json(); const u = j.image_uris.normal; const b = Buffer.from(await (await fetch(u, { headers: { "User-Agent": H["User-Agent"], Accept: "image/*" } })).arrayBuffer()); console.log(n, b.length, b.slice(0, 4).toString("hex")); imgs.push({ n, b64: "data:image/jpeg;base64," + b.toString("base64") }); await new Promise(r => setTimeout(r, 150)); }
 const b = await chromium.launch(); const p = await b.newPage();
 p.on("console", m => console.log("console:", m.text())); p.on("pageerror", e => console.log("pageerror:", e.message));
 await p.goto("http://localhost:8765/");
