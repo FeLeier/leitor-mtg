@@ -120,6 +120,9 @@ summary{cursor:pointer;min-height:36px;display:flex;align-items:center}
 .colfind{width:100%;margin-top:12px;min-height:46px;border-radius:12px;border:1px solid var(--line);background:#0c1113;color:var(--ink);font:15px Inter,system-ui,sans-serif;padding:0 12px}
 #colbtn{padding:0 12px;background:#000a;border-color:#ffffff2a;font-size:14px;white-space:nowrap}
 @media (max-width:430px){.top h1{display:none}.top .seg{margin-right:auto}}
+.artbox{margin-top:12px;padding:12px;border-radius:14px;border:1px solid var(--line);background:#0c1113}
+.artbox p{margin:0 0 8px;font-size:14px;color:var(--mute)}.artbox b{color:var(--ink)}
+.artbox .row button{flex:1}
 /* abertura */
 .start{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:24px;background:radial-gradient(120% 80% at 50% 30%,#163a35,var(--bg) 70%)}
 .start h2{font:700 32px/1.05 Cinzel,serif;margin:0 0 12px}
@@ -157,6 +160,8 @@ summary{cursor:pointer;min-height:36px;display:flex;align-items:center}
       <div class="chips" id="hist"><span class="empty">Nenhuma ainda.</span></div>
       <div class="lbl">Buscar pelo nome</div>
       <div class="find"><input id="q" placeholder="Nome em inglês ou português" autocomplete="off" aria-label="Buscar carta pelo nome"><ul class="sug" id="sug"></ul></div>
+      <div class="lbl">Reconhecer pela arte</div>
+      <div class="artbox"><p id="artinfo"></p><div class="bar2" id="artbar" hidden><i></i></div><div class="row" style="margin-top:8px"><button class="pri" id="artdl"></button><button id="artrm" hidden>Apagar pacote</button></div></div>
       <details><summary>Diagnóstico da leitura</summary><div class="met" id="met"></div></details>
       <p class="legal">Conteúdo de fã, não oficial, não aprovado nem endossado pela Wizards of the Coast. Magic: The Gathering é marca da Wizards of the Coast LLC. Dados de cartas: MTG Arena e Scryfall.</p>
     </div>
@@ -179,6 +184,7 @@ summary{cursor:pointer;min-height:36px;display:flex;align-items:center}
     <div class="row" style="margin-top:12px;justify-content:center;gap:8px"><button id="deckbtn0">Meu deck</button><button id="colbtn0">Minha coleção</button></div>
     <p id="load" style="margin-top:16px"></p>
     <p id="cnt0" style="font-size:13px"></p>
+    <div class="artbox" style="text-align:left;max-width:360px;margin:12px auto 0"><p id="artinfo0"></p><button id="artdl0" style="width:100%"></button></div>
   </div></div>
 
   <section class="scanbar" id="scanbar" aria-label="Escaneando">
@@ -256,7 +262,7 @@ const AN=()=>deckOn()?DECKN:NAMES,AK=()=>deckOn()?DECKK:KEYS;
 function state(c,m){$("app").classList.toggle("ok",c==="ok");$("st").textContent=m}
 function el(tag,cls,txt){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
 function rich(text){const p=el("div","tx");for(const para of String(text||"").split("\n")){const q=el("p");for(const part of para.split(/(\{[^}]+\})/)){const m=part.match(/^\{([^}]+)\}$/);if(m){const s=el("span","m "+m[1].replace(/[^A-Z]/g,"").slice(0,1),m[1]==="T"?"↷":m[1]);q.append(s)}else if(part)q.append(document.createTextNode(part))}p.append(q)}return p}
-function metrics(raw,conf,m){const avg=times.length?Math.round(times.reduce((a,b)=>a+b,0)/times.length):0;const rows=[["Leituras",reads],["Tempo da última",(times.at(-1)||0)+" ms"],["Tempo médio",avg+" ms"],["Texto lido",raw||"…"],["Confiança",conf==null?"…":Math.round(conf)+"%"],["Melhor nome",m?m.name+" ("+Math.round(m.score*100)+"%)":"…"],["Passada",pass===0?"imagem toda":"centro ampliado"]];$("met").replaceChildren(...rows.flatMap(([a,b])=>[el("span",null,a),el("b",null,String(b))]))}
+function metrics(raw,conf,m){const avg=times.length?Math.round(times.reduce((a,b)=>a+b,0)/times.length):0;const rows=[["Leituras",reads],["Tempo da última",(times.at(-1)||0)+" ms"],["Tempo médio",avg+" ms"],["Texto lido",raw||"…"],["Confiança",conf==null?"…":Math.round(conf)+"%"],["Melhor nome",m?m.name+" ("+Math.round(m.score*100)+"%)":"…"],["Passada",pass===0?"imagem toda":"centro ampliado"],["Arte",ART.st!=="ready"?"desligada":ART.last?(ART.last.err?"erro: "+ART.last.err:ART.last.name+" ("+ART.last.s1.toFixed(2)+", margem "+ART.last.marg.toFixed(3)+")"):"…"],["Tempo da arte",ART.ms.length?Math.round(ART.ms.reduce((a,b)=>a+b,0)/ART.ms.length)+" ms":"…"]];$("met").replaceChildren(...rows.flatMap(([a,b])=>[el("span",null,a),el("b",null,String(b))]))}
 async function info(name){
   if(cache.has(name))return cache.get(name);
   let d={en:name};
@@ -313,6 +319,87 @@ function endDrag(e){if(dragY==null)return;const dy=e.clientY-dragY,dt=performanc
   dragY=null;moved=false}
 sheet.addEventListener("pointerup",endDrag);sheet.addEventListener("pointercancel",endDrag);
 $("handle").addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();openSheet(!sheet.classList.contains("open"))}});
+async function candidate(name,src){
+  const now=performance.now();streak=(last===name&&now-lastT<2500)?streak+1:1;last=name;lastT=now;
+  if(streak>=2&&SCAN){scanHit(name)}else if(streak>=2){state("ok","Carta encontrada");if(!shown||shown.en!==name||mode==="c")await showCard(name,true)}
+}
+// ---- reconhecer pela arte (MobileCLIP no celular, índice de todas as artes) ----
+const ARTC="leitor-arte",ARTF=["meta.json","vetores.bin","ids.bin"];
+const ART={st:"off",meta:null,w:null,busy:false,pass:0,last:null,ms:[],req:0};
+const AMARG=0.04; // margem mínima sobre a 2ª carta (ajustada na avaliação)
+const WCODE=`import {AutoProcessor,CLIPVisionModelWithProjection,RawImage,env} from "https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2";
+env.allowLocalModels=false;
+let proc,model,Q,ids,dim,scale,allow=null;
+self.onmessage=async e=>{const m=e.data;try{
+ if(m.t==="init"){Q=new Int8Array(m.vec);ids=new Uint16Array(m.ids);dim=m.dim;scale=m.scale;
+  proc=await AutoProcessor.from_pretrained(m.model);
+  model=await CLIPVisionModelWithProjection.from_pretrained(m.model,{dtype:m.dtype,device:"wasm",progress_callback:p=>{if(p.status==="progress")self.postMessage({t:"prog",f:p.file,l:p.loaded,n:p.total})}});
+  self.postMessage({t:"ready"})}
+ if(m.t==="allow"){allow=m.ids?new Set(m.ids):null}
+ if(m.t==="emb"){const t0=performance.now();const img=new RawImage(m.data,m.w,m.h,4).rgb();const inp=await proc(img);const {image_embeds}=await model(inp);const v=image_embeds.normalize().data;const t1=performance.now();
+  const best=new Map();const rows=ids.length;for(let r=0;r<rows;r++){const n=ids[r];if(allow&&!allow.has(n))continue;let s=0;const o=r*dim;for(let d=0;d<dim;d++)s+=v[d]*Q[o+d];const b=best.get(n);if(b===undefined||s>b)best.set(n,s)}
+  let n1=-1,s1=-1e9,s2=-1e9;for(const [n,s] of best){if(s>s1){s2=s1;s1=s;n1=n}else if(s>s2)s2=s}
+  self.postMessage({t:"res",n:n1,s1:s1/scale,s2:s2/scale,ms:Math.round(t1-t0),ms2:Math.round(performance.now()-t1)})}
+}catch(err){self.postMessage({t:"err",e:String(err&&err.message||err)})}};`;
+function fmtMB(b){return (b/1048576).toFixed(b<10485760?1:0).replace(".",",")+" MB"}
+let artOn=false;try{artOn=localStorage.getItem("arte")==="1"}catch(e){}
+function drawArt(msg){
+  const info=msg||(ART.st==="ready"?`<b>Ligado.</b> ${ART.meta.linhas.toLocaleString("pt-BR")} artes no celular. A câmera reconhece pela imagem e pelo nome ao mesmo tempo.`:
+    ART.st==="loading"?"Preparando…":artOn?"Pacote baixado. Liga quando a câmera abrir.":"Baixe uma vez (cerca de 45 MB, melhor no Wi-Fi) para a câmera reconhecer a carta pela imagem, mais rápido e sem precisar ler o nome.");
+  for(const id of ["artinfo","artinfo0"]){const e=$(id);if(e)e.innerHTML=info}
+  const lab=artOn?(ART.st==="ready"?"Atualizar pacote":"Pacote baixado ✓"):"Baixar pacote de arte";
+  for(const id of ["artdl","artdl0"]){const b=$(id);if(b){b.textContent=lab;b.disabled=ART.st==="loading"||(artOn&&ART.st!=="ready"&&id==="artdl0")}}
+  $("artrm").hidden=!artOn;
+}
+function artBar(f){const b=$("artbar");if(f==null){b.hidden=true;return}b.hidden=false;b.firstChild.style.width=Math.round(f*100)+"%"}
+async function artFiles(force){
+  const c=await caches.open(ARTC);let meta=null;
+  const cm=await c.match("dados/arte/meta.json");
+  let net=null;try{const r=await fetch("dados/arte/meta.json",{cache:"no-cache"});if(r.ok)net=await r.clone().json(),net._r=r}catch(e){}
+  const old=cm?await cm.json():null;
+  const fresh=!old||force||(net&&net.gerado!==old.gerado);
+  if(fresh){if(!net)throw new Error("sem internet para baixar o pacote");
+    for(const f of ["vetores.bin","ids.bin"]){drawArt("Baixando "+(f==="vetores.bin"?"o índice de artes":"os nomes")+"…");const r=await fetch("dados/arte/"+f,{cache:"no-cache"});if(!r.ok)throw new Error("falhou "+f);
+      const n=+r.headers.get("content-length")||0;const rd=r.body.getReader();const parts=[];let got=0;for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;if(n)artBar(got/n)}
+      await c.put("dados/arte/"+f,new Response(new Blob(parts)))}
+    await c.put("dados/arte/meta.json",net._r);meta=net}else meta=old;
+  const vec=await (await c.match("dados/arte/vetores.bin")).arrayBuffer(),ids=await (await c.match("dados/arte/ids.bin")).arrayBuffer();
+  return {meta,vec,ids};
+}
+async function artStart(force){
+  if(ART.st==="loading")return;ART.st="loading";drawArt();
+  try{
+    const {meta,vec,ids}=await artFiles(force);ART.meta=meta;
+    if(ART.w)ART.w.terminate();
+    const w=new Worker(URL.createObjectURL(new Blob([WCODE],{type:"text/javascript"})),{type:"module"});ART.w=w;
+    await new Promise((ok,bad)=>{w.onmessage=e=>{const m=e.data;if(m.t==="ready")ok();else if(m.t==="err")bad(new Error(m.e));else if(m.t==="prog"&&m.n){drawArt("Baixando o modelo de reconhecimento…");artBar(m.l/m.n)}};
+      w.postMessage({t:"init",vec,ids,dim:meta.dim,scale:meta.escala,model:meta.modelo,dtype:meta.dtype},[vec,ids])});
+    w.onmessage=artMsg;ART.st="ready";artOn=true;try{localStorage.setItem("arte","1")}catch(e){}
+    ART.nid=new Map(meta.nomes.map((n,i)=>[n,i]));artAllow();artBar(null);drawArt();artLoop();
+  }catch(e){ART.st="off";artBar(null);drawArt("Não consegui preparar o reconhecimento pela arte: "+e.message+". A leitura pelo nome continua funcionando.")}
+}
+function artAllow(){if(ART.st!=="ready")return;ART.w.postMessage({t:"allow",ids:deckOn()?DECKN.map(n=>ART.nid.get(n)).filter(x=>x!=null):null})}
+function guideRect(sc){const g=document.querySelector(".guide").getBoundingClientRect();const w=g.width*sc,h=g.height*sc;return {left:g.left+(g.width-w)/2,top:g.top+(g.height-h)/2,width:w,height:h}}
+function artLoop(){
+  if(ART.st!=="ready"||ART.busy)return;
+  if(!live||!worker||!$("v").videoWidth){setTimeout(artLoop,200);return}
+  const v=$("v"),cb=$("app").getBoundingClientRect();ART.pass=(ART.pass+1)%2;
+  const fr=guideRect(ART.pass?0.78:1);const vw=v.videoWidth,vh=v.videoHeight,s=Math.max(cb.width/vw,cb.height/vh),ox=(cb.width-vw*s)/2,oy=(cb.height-vh*s)/2;
+  const sx=(fr.left-cb.left-ox)/s,sy=(fr.top-cb.top-oy)/s,sw=fr.width/s,sh=fr.height/s;
+  const W=256,H=Math.round(W*88/63);const cv=new OffscreenCanvas(W,H),g=cv.getContext("2d");g.drawImage(v,sx,sy,sw,sh,0,0,W,H);
+  const d=g.getImageData(0,0,W,H);ART.busy=true;ART.w.postMessage({t:"emb",data:d.data,w:W,h:H},[d.data.buffer]);
+}
+async function artMsg(e){const m=e.data;ART.busy=false;
+  if(m.t==="err"){ART.last={err:m.e};setTimeout(artLoop,500);return}
+  if(m.t!=="res")return;
+  ART.ms.push(m.ms+m.ms2);if(ART.ms.length>20)ART.ms.shift();
+  const name=ART.meta.nomes[m.n],marg=m.s1-m.s2;ART.last={name,s1:m.s1,marg,ms:m.ms,ms2:m.ms2};
+  if(live&&name&&marg>=AMARG)await candidate(name,"arte");
+  requestAnimationFrame(artLoop);
+}
+$("artdl").onclick=$("artdl0").onclick=()=>artStart(artOn&&ART.st==="ready");
+$("artrm").onclick=async()=>{if(ART.w)ART.w.terminate();ART.w=null;ART.st="off";artOn=false;try{localStorage.removeItem("arte");await caches.delete(ARTC)}catch(e){}drawArt()};
+drawArt();
 async function loop(){
   if(!live||busy||!worker){requestAnimationFrame(loop);return}
   busy=true;
@@ -334,8 +421,7 @@ async function loop(){
       if(!raw)raw=data.text.trim().replace(/\s+/g," ").slice(0,60);
       metrics(raw,conf,m);
       if(live&&m&&conf>=50){
-        const now=performance.now();streak=(last===m.name&&now-lastT<2500)?streak+1:1;last=m.name;lastT=now;
-        if(streak>=2&&SCAN){scanHit(m.name)}else if(streak>=2){state("ok","Carta encontrada");if(!shown||shown.en!==m.name||mode==="c")await showCard(m.name,true)}
+        await candidate(m.name,"nome")
       }else if(live&&performance.now()-lastT>2500){streak=0;last=null;state("",shown?"Procurando outra carta…":"Procurando o nome da carta…")}
     }catch(e){state("","Erro na leitura")}
   }
@@ -362,7 +448,7 @@ async function startCam0(){
     $("load").textContent="Carregando leitor de texto (só na primeira vez demora)…";
     worker=await Tesseract.createWorker("eng");
     await worker.setParameters({tessedit_pageseg_mode:"11",tessedit_char_whitelist:"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz,'- "});
-    $("start").remove();setLive(true);metrics();loop();
+    $("start").remove();setLive(true);metrics();loop();if(artOn||ART.st==="loading")artStart();
   }catch(e){$("load").textContent="Não consegui abrir: "+e.message+". Confira a permissão da câmera no navegador.";$("go").disabled=false;throw e}
 }
 $("pause").addEventListener("click",()=>setLive(!live));
@@ -396,7 +482,7 @@ let DECKN=[],DECKK=[];
 const BASIC=new Set(["plains","island","swamp","mountain","forest","wastes"]);
 const deckOn=()=>!SCAN&&DECK.only&&DECKN.length>0;
 function saveDeck(){try{localStorage.setItem("deck",JSON.stringify(DECK))}catch(e){}}
-function rebuildDeck(){DECKN=DECK.cards.map(c=>c.n);DECKK=DECKN.map(norm);drawDeck()}
+function rebuildDeck(){DECKN=DECK.cards.map(c=>c.n);DECKK=DECKN.map(norm);drawDeck();artAllow()}
 function parseDeck(txt){
   const out=[],miss=[];
   for(let line of txt.split(/\r?\n/)){
@@ -443,7 +529,7 @@ async function startScan(to){
   $("scanto").textContent=to==="col"?"Minha coleção":"Meu deck";
   $("app").classList.add("scanning");$("read").classList.remove("on");openSheet(false);drawScan();
   try{await startCam()}catch(e){stopScan(false);return}
-  setLive(true);streak=0;last=null;
+  setLive(true);streak=0;last=null;artAllow();
 }
 function stopScan(reopen=true){
   const to=SCAN;SCAN=null;$("app").classList.remove("scanning");streak=0;last=null;
@@ -479,7 +565,7 @@ function drawDeck(){deckLabel();
   if(!DECK.cards.length){v.append(el("p","deckinfo","Nenhum deck importado. Com um deck, a leitura fica mais rápida e precisa."));$("decksum").textContent="Importar lista do deck";return}
   const have=DECK.cards.filter(c=>DECK.imgs[c.n]).length;
   v.append(el("p","deckinfo",`${DECK.cards.length} cartas no deck · imagens no celular: ${have} de ${DECK.cards.length}`));
-  const t=el("label","tog");const cb=el("input");cb.type="checkbox";cb.checked=DECK.only;cb.addEventListener("change",()=>{DECK.only=cb.checked;saveDeck();streak=0;last=null});
+  const t=el("label","tog");const cb=el("input");cb.type="checkbox";cb.checked=DECK.only;cb.addEventListener("change",()=>{DECK.only=cb.checked;saveDeck();streak=0;last=null;artAllow()});
   t.append(cb,document.createTextNode("Ler só cartas deste deck"));v.append(t);
   const row=el("div","row");const dl=el("button","pri",have<DECK.cards.length?"Baixar imagens do deck":"Imagens baixadas ✓");dl.id="dlbtn";
   const clr=el("button",null,"Remover deck");row.append(dl,clr);v.append(row);

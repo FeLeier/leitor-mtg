@@ -107,7 +107,8 @@ for (let k = 0; k < A; k++) {
   const meta2 = await sharp(card).metadata();
   const bg = { r: rnd(20, 200) | 0, g: rnd(20, 200) | 0, b: rnd(20, 200) | 0 };
   const left = Math.max(0, Math.round((W - meta2.width) / 2 + rnd(-.05, .05) * W)), top = Math.max(0, Math.round((Hh - meta2.height) / 2 + rnd(-.05, .05) * Hh));
-  let scene = await sharp({ create: { width: W + meta2.width, height: Hh + meta2.height, channels: 3, background: bg } }).composite([{ input: card, left, top }]).extract({ left: 0, top: 0, width: W, height: Hh })
+  let scene = await sharp({ create: { width: W + meta2.width, height: Hh + meta2.height, channels: 3, background: bg } }).composite([{ input: card, left, top }]).png().toBuffer();
+  scene = await sharp(scene).extract({ left: 0, top: 0, width: W, height: Hh })
     .modulate({ brightness: rnd(.6, 1.3) }).blur(rnd(.3, 1.8)).jpeg({ quality: 55 }).toBuffer();
   const t = Date.now(); const q = await embed(scene); const te = Date.now() - t;
   const s = search(q);
