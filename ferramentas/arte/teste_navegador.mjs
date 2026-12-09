@@ -13,11 +13,11 @@ const b = await chromium.launch(); const p = await b.newPage();
 p.on("console", m => console.log("console:", m.text())); p.on("pageerror", e => console.log("pageerror:", e.message));
 await p.goto("http://localhost:8765/");
 const t0 = Date.now();
-await p.evaluate(() => artStart());
-await p.waitForFunction(() => ART.st !== "loading", null, { timeout: 600000 });
-console.log("estado:", await p.evaluate(() => ART.st), "preparo:", Math.round((Date.now() - t0) / 1000) + "s", "info:", await p.evaluate(() => document.getElementById("artinfo").textContent));
+await p.evaluate(() => LEITOR.artStart());
+await p.waitForFunction(() => LEITOR.ART.st !== "loading", null, { timeout: 600000 });
+console.log("estado:", await p.evaluate(() => LEITOR.ART.st), "preparo:", Math.round((Date.now() - t0) / 1000) + "s", "info:", await p.evaluate(() => document.getElementById("artinfo").textContent));
 const out = await p.evaluate(async imgs => {
-  const res = [];
+  const ART = LEITOR.ART; const res = [];
   for (const it of imgs) {
     const im = new Image(); im.src = it.b64; await im.decode();
     const A = ART.meta.arte, W = 256;

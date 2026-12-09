@@ -326,7 +326,7 @@ async function candidate(name,src){
 // ---- reconhecer pela arte (MobileCLIP no celular, índice de todas as artes) ----
 const ARTC="leitor-arte",ARTF=["meta.json","vetores.bin","ids.bin"];
 const ART={st:"off",meta:null,w:null,busy:false,pass:0,last:null,ms:[],req:0};
-const AMARG=0.05; // margem mínima sobre a 2ª carta (ajustada na avaliação)
+const AMARG=0.04; // margem mínima sobre a 2ª carta (ajustada na avaliação)
 const WCODE=`import {AutoProcessor,AutoModel,RawImage,env} from "https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2";
 env.allowLocalModels=false;
 let proc,model,Q,ids,dim,scale,allow=null;
@@ -616,6 +616,7 @@ $("deckload").addEventListener("click",async()=>{
 });
 DATA.then(()=>{rebuildDeck();drawCol()});
 setMode(mode);
+window.LEITOR={ART,artStart}; // usado nos testes automáticos
 }
 </script>
 </body>
