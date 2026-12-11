@@ -198,7 +198,10 @@ function search(v) {
   }
   let n1 = -1, s1 = -1e9, s2 = -1e9;
   for (const [n, s] of best) { if (s > s1) { s2 = s1; s1 = s; n1 = n; } else if (s > s2) s2 = s; }
-  return { n: n1, s1: s1 / scale, s2: s2 / scale };
+  // as 5 mais parecidas, para o botão "Não é essa" oferecer alternativas
+  const top = [];
+  for (const [n, s] of best) { if (top.length < 5 || s > top[top.length - 1][1]) { top.push([n, s]); top.sort((x, y) => y[1] - x[1]); if (top.length > 5) top.pop(); } }
+  return { n: n1, s1: s1 / scale, s2: s2 / scale, top: top.map(x => x[0]) };
 }
 
 self.onmessage = async e => {

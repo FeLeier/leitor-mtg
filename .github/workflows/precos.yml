@@ -1,0 +1,34 @@
+name: Histórico de preços (MTGJSON)
+on:
+  schedule:
+    - cron: "30 9 * * *"
+  workflow_dispatch:
+  push:
+    paths: ["ferramentas/precos/**", ".github/workflows/precos.yml"]
+permissions:
+  contents: write
+concurrency: precos
+jobs:
+  precos:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install ijson
+      - run: |
+          mkdir -p /tmp/w && cd /tmp/w
+          for f in AllIdentifiers AllPrices; do curl -fsSL --retry 3 -A "TraduMana/1.0 (github.com/FeLeier/leitor-mtg)" -o $f.json.xz https://mtgjson.com/api/v5/$f.json.xz; done
+          ls -la
+          python3 $GITHUB_WORKSPACE/ferramentas/precos/historico.py /tmp/saida
+          du -sh /tmp/saida; ls /tmp/saida/h | wc -l; head -c 600 /tmp/saida/movers.json
+      - name: Publica no ramo "precos" (só o dia mais recente, sem histórico de commits)
+        run: |
+          cd /tmp/saida
+          git init -q -b precos
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          printf "Dados de preço gerados pelo workflow precos.yml a partir do MTGJSON (mtgjson.com). Não editar.\n" > README.md
+          git add -A && git commit -qm "Preços até $(python3 -c 'import json;print(json.load(open("meta.json"))["ate"])')"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" precos
