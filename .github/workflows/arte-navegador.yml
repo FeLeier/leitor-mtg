@@ -10,7 +10,8 @@ jobs:
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
-        with: { ref: main }
+        with:
+          ref: ${{ github.ref }}
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - run: mkdir -p /tmp/pw && cd /tmp/pw && npm init -y >/dev/null && npm i playwright@1 && npx playwright install --with-deps chromium

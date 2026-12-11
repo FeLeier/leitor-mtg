@@ -31,15 +31,15 @@ const out = await p.evaluate(async imgs => {
     g.save(); g.translate(W / 2 + rnd(-.12, .12) * W, Hh * .42 + rnd(-.1, .1) * Hh); g.rotate(rnd(-10, 10) * Math.PI / 180);
     g.filter = `blur(${rnd(0, 1.5)}px) brightness(${rnd(.65, 1.2)})`; g.drawImage(im, -cw / 2, -ch / 2, cw, ch); g.restore();
     const d = g.getImageData(0, 0, W, Hh);
-    const r = await new Promise(ok => { ART.w.onmessage = e => ok(e.data); ART.w.postMessage({ t: "emb", data: d.data.buffer, w: W, h: Hh, guide: [.14, .2, .72, .56] }, [d.data.buffer]); });
+    const r = await new Promise(ok => { ART.w.onmessage = e => ok(e.data); ART.w.postMessage({ t: "emb", data: d.data.buffer, w: W, h: Hh, guide: [.14, .2, .72, .56], cedo: ART.meta.margem || 0 }, [d.data.buffer]); });
     if (r.t !== "res") { res.push({ carta: it.n, erro: r.e }); continue; }
     const nome = ART.meta.nomes[r.n], marg = r.s1 - r.s2;
-    res.push({ carta: it.n, achou: nome, certo: nome === it.n, aceito: marg >= 0.04, borda: !!r.quad, margem: +marg.toFixed(3), ms_borda: r.ms0, ms_modelo: r.ms, ms_busca: r.ms2 });
+    res.push({ carta: it.n, achou: nome, certo: nome === it.n, aceito: marg >= (ART.meta.margem || 0.04), borda: !!r.quad, margem: +marg.toFixed(3), ms_borda: r.ms0, ms_modelo: r.ms, ms_busca: r.ms2 });
   }
   return res;
 }, imgs);
 const ok = out.filter(r => r.certo).length, acc = out.filter(r => r.aceito), accOk = acc.filter(r => r.certo).length, borda = out.filter(r => r.borda).length;
-const resumo = `cenas: ${out.length} | borda achada: ${borda} | top1 certo: ${ok} | aceitos (margem>=0,04): ${acc.length}, certos entre aceitos: ${accOk} | tempo médio total: ${Math.round(out.reduce((a, r) => a + (r.ms_borda || 0) + (r.ms_modelo || 0) + (r.ms_busca || 0), 0) / out.length)} ms`;
+const resumo = `cenas: ${out.length} | borda achada: ${borda} | top1 certo: ${ok} | aceitos (margem mínima do pacote): ${acc.length}, certos entre aceitos: ${accOk} | tempo médio total: ${Math.round(out.reduce((a, r) => a + (r.ms_borda || 0) + (r.ms_modelo || 0) + (r.ms_busca || 0), 0) / out.length)} ms`;
 console.log(resumo);
 if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, resumo + "\n\n");
 console.table(out);

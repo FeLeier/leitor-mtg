@@ -327,7 +327,8 @@ async function candidate(name,src){
 // ---- reconhecer pela arte (MobileCLIP no celular, índice de todas as artes) ----
 const ARTC="leitor-arte",ARTF=["meta.json","vetores.bin","ids.bin"];
 const ART={st:"off",meta:null,w:null,busy:false,pass:0,last:null,ms:[],req:0};
-const AMARG=0.04; // margem mínima sobre a 2ª carta (ajustada na avaliação)
+const AMARG0=0.04; // margem mínima sobre a 2ª carta (ajustada na avaliação); o pacote pode trazer a sua
+const amarg=()=>(ART.meta&&ART.meta.margem)||AMARG0;
 function fmtMB(b){return (b/1048576).toFixed(b<10485760?1:0).replace(".",",")+" MB"}
 let artOn=false;try{artOn=localStorage.getItem("arte")==="1"}catch(e){}
 function drawArt(msg){
@@ -346,24 +347,25 @@ async function artFiles(force){
   const old=cm?await cm.json():null;
   const fresh=!old||force||(net&&net.gerado!==old.gerado);
   if(fresh){if(!net)throw new Error("sem internet para baixar o pacote");
-    for(const f of ["vetores.bin","ids.bin"]){drawArt("Baixando "+(f==="vetores.bin"?"o índice de artes":"os nomes")+"…");const r=await fetch("dados/arte/"+f,{cache:"no-cache"});if(!r.ok)throw new Error("falhou "+f);
+    for(const f of ["vetores.bin","ids.bin",...(net.onnx?[net.onnx]:[])]){drawArt("Baixando "+(f==="vetores.bin"?"o índice de artes":f==="ids.bin"?"os nomes":"o modelo de reconhecimento")+"…");const r=await fetch("dados/arte/"+f,{cache:"no-cache"});if(!r.ok)throw new Error("falhou "+f);
       const n=+r.headers.get("content-length")||0;const rd=r.body.getReader();const parts=[];let got=0;for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;if(n)artBar(got/n)}
       await c.put("dados/arte/"+f,new Response(new Blob(parts)))}
     await c.put("dados/arte/meta.json",net._r);meta=net}else meta=old;
   const vec=await (await c.match("dados/arte/vetores.bin")).arrayBuffer(),ids=await (await c.match("dados/arte/ids.bin")).arrayBuffer();
-  return {meta,vec,ids};
+  let onnx=null;if(meta.onnx){const r=await c.match("dados/arte/"+meta.onnx);if(!r)return artFiles(true);onnx=await r.arrayBuffer()}
+  return {meta,vec,ids,onnx};
 }
 async function artStart(force){
   if(ART.st==="loading")return;ART.st="loading";drawArt();
   try{
-    const {meta,vec,ids}=await artFiles(force);ART.meta=meta;
+    const {meta,vec,ids,onnx}=await artFiles(force);ART.meta=meta;
     artOn=true;try{localStorage.setItem("arte","1")}catch(e){}
     // com a câmera ainda fechada, só baixa: o modelo liga depois que a câmera abrir
     if($("start")){ART.st="off";artBar(null);drawArt();return}
     if(ART.w)ART.w.terminate();
     const w=new Worker("arte-worker.js");ART.w=w;
     await new Promise((ok,bad)=>{setTimeout(()=>bad(new Error("demorou demais para carregar")),120000);w.onerror=e=>bad(new Error("o navegador não abriu o leitor de arte"));w.onmessage=e=>{const m=e.data;if(m.t==="ready"){ART.cv=m.cv;ok()}else if(m.t==="err")bad(new Error(m.e));else if(m.t==="prog"&&m.n){drawArt("Baixando o modelo de reconhecimento…");artBar(m.l/m.n)}};
-      w.postMessage({t:"init",vec,ids,dim:meta.dim,scale:meta.escala,model:meta.modelo,dtype:meta.dtype,arte:meta.arte||[.08,.11,.84,.45]},[vec,ids])});
+      w.postMessage({t:"init",vec,ids,onnx,entrada:meta.entrada,dim:meta.dim,scale:meta.escala,model:meta.modelo,dtype:meta.dtype,arte:meta.arte||[.08,.11,.84,.45]},onnx?[vec,ids,onnx]:[vec,ids])});
     w.onmessage=artMsg;ART.st="ready";artOn=true;try{localStorage.setItem("arte","1")}catch(e){}
     ART.nid=new Map(meta.nomes.map((n,i)=>[n,i]));artAllow();artBar(null);drawArt();artLoop();
   }catch(e){ART.st="off";artBar(null);drawArt("Não consegui preparar o reconhecimento pela arte: "+e.message+". A leitura pelo nome continua funcionando.")}
@@ -378,7 +380,7 @@ function artLoop(){
   const k=Math.min(1,1024/Math.max(vw,vh)),W=Math.round(vw*k),H=Math.round(vh*k);
   if(!ART.cvs||ART.cvs.width!==W||ART.cvs.height!==H)ART.cvs=new OffscreenCanvas(W,H);
   const g=ART.cvs.getContext("2d",{willReadFrequently:true});g.drawImage(v,0,0,W,H);
-  const d=g.getImageData(0,0,W,H);ART.busy=true;ART.w.postMessage({t:"emb",data:d.data.buffer,w:W,h:H,guide},[d.data.buffer]);
+  const d=g.getImageData(0,0,W,H);ART.busy=true;ART.w.postMessage({t:"emb",data:d.data.buffer,w:W,h:H,guide,cedo:amarg()},[d.data.buffer]);
 }
 function drawQuad(q){
   const c=$("quad"),cb=$("app").getBoundingClientRect(),dpr=devicePixelRatio||1;
@@ -393,7 +395,7 @@ async function artMsg(e){const m=e.data;ART.busy=false;
   if(m.t!=="res")return;
   ART.ms.push(m.ms0+m.ms+m.ms2);drawQuad(m.quad);ART.found=!!m.quad;if(ART.ms.length>20)ART.ms.shift();
   const name=ART.meta.nomes[m.n],marg=m.s1-m.s2;ART.last={name,s1:m.s1,marg,ms:m.ms,ms2:m.ms2};
-  if(live&&name&&marg>=AMARG)await candidate(name,"arte");
+  if(live&&name&&marg>=amarg())await candidate(name,"arte");
   requestAnimationFrame(artLoop);
 }
 $("artdl").onclick=$("artdl0").onclick=()=>artStart(artOn&&ART.st==="ready");
