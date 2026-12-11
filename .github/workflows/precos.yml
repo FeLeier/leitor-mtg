@@ -4,7 +4,7 @@ on:
     - cron: "30 9 * * *"
   workflow_dispatch:
   push:
-    paths: ["ferramentas/precos/**"]
+    paths: ["ferramentas/precos/**", ".github/workflows/precos.yml"]
 permissions:
   contents: write
 concurrency: precos
