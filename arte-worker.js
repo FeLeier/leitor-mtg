@@ -2,7 +2,10 @@
 // Roda separado da tela para não travar a câmera.
 const CV_URL = "https://cdn.jsdelivr.net/npm/@techstark/opencv-js@5.0.0-release.1/dist/opencv.js";
 const TF_URL = "https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2";
+// modelo próprio (treinado só com cartas): roda com o ONNX Runtime
+const ORT_DIR = "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.1/dist/";
 let cv = null, proc, model, RawImage, Q, ids, dim, scale, ART, allow = null;
+let ort = null, sess = null, S = 256; // S: tamanho do recorte da arte que entra no modelo
 
 async function loadCv() {
   try {
@@ -67,7 +70,7 @@ function artCrop(m) {
       const CW = 488, CH = 680, A = ART;
       const from = cv.matFromArray(4, 1, cv.CV_32FC2, o.flatMap(p => [p.x, p.y]));
       // leva direto a região da arte para 256x256
-      const ax = A[0] * CW, ay = A[1] * CH, aw = A[2] * CW, ah = A[3] * CH, s = 256;
+      const ax = A[0] * CW, ay = A[1] * CH, aw = A[2] * CW, ah = A[3] * CH, s = S;
       const to = cv.matFromArray(4, 1, cv.CV_32FC2, [0, 0, CW, 0, CW, CH, 0, CH].map((v, i) => i % 2 === 0 ? (v - ax) * s / aw : (v - ay) * s / ah));
       const M = cv.getPerspectiveTransform(from, to);
       cv.warpPerspective(src, out, M, new cv.Size(s, s), cv.INTER_LINEAR, cv.BORDER_REPLICATE);
@@ -77,7 +80,7 @@ function artCrop(m) {
       const g = m.guide; // sem borda: usa a moldura da tela
       const rect = new cv.Rect(Math.round((g[0] + g[2] * ART[0]) * m.w), Math.round((g[1] + g[3] * ART[1]) * m.h), Math.round(g[2] * ART[2] * m.w), Math.round(g[3] * ART[3] * m.h));
       rect.x = Math.max(0, rect.x); rect.y = Math.max(0, rect.y); rect.width = Math.min(m.w - rect.x, rect.width); rect.height = Math.min(m.h - rect.y, rect.height);
-      const roi = src.roi(rect); cv.resize(roi, out, new cv.Size(256, 256), 0, 0, cv.INTER_AREA); roi.delete();
+      const roi = src.roi(rect); cv.resize(roi, out, new cv.Size(S, S), 0, 0, cv.INTER_AREA); roi.delete();
     }
     return { px: new Uint8ClampedArray(out.data), quad };
   } finally { src.delete(); out.delete(); }
@@ -85,13 +88,20 @@ function artCrop(m) {
 
 // recorte simples sem OpenCV (reserva)
 function guideCrop(m) {
-  const g = m.guide, c = new OffscreenCanvas(256, 256), x = c.getContext("2d");
+  const g = m.guide, c = new OffscreenCanvas(S, S), x = c.getContext("2d");
   const bm = new OffscreenCanvas(m.w, m.h); bm.getContext("2d").putImageData(new ImageData(new Uint8ClampedArray(m.data), m.w, m.h), 0, 0);
-  x.drawImage(bm, (g[0] + g[2] * ART[0]) * m.w, (g[1] + g[3] * ART[1]) * m.h, g[2] * ART[2] * m.w, g[3] * ART[3] * m.h, 0, 0, 256, 256);
-  return { px: x.getImageData(0, 0, 256, 256).data, quad: null };
+  x.drawImage(bm, (g[0] + g[2] * ART[0]) * m.w, (g[1] + g[3] * ART[1]) * m.h, g[2] * ART[2] * m.w, g[3] * ART[3] * m.h, 0, 0, S, S);
+  return { px: x.getImageData(0, 0, S, S).data, quad: null };
 }
 
 async function embed(px) {
+  if (sess) {
+    // modelo próprio: recebe a arte em RGB (0 a 255) e já devolve o vetor normalizado
+    const n = S * S, rgb = new Float32Array(n * 3);
+    for (let i = 0; i < n; i++) { rgb[i * 3] = px[i * 4]; rgb[i * 3 + 1] = px[i * 4 + 1]; rgb[i * 3 + 2] = px[i * 4 + 2]; }
+    const out = await sess.run({ img: new ort.Tensor("float32", rgb, [1, S, S, 3]) });
+    return out.vetor.data;
+  }
   const img = new RawImage(px, 256, 256, 4).rgb();
   const { last_hidden_state: hs } = await model(await proc(img));
   const T = hs.dims[1], D = hs.dims[2], hd = hs.data, v = new Float32Array(D);
@@ -117,10 +127,17 @@ self.onmessage = async e => {
   try {
     if (m.t === "init") {
       Q = new Int8Array(m.vec); ids = new Uint16Array(m.ids); dim = m.dim; scale = m.scale; ART = m.arte;
-      const T = await import(TF_URL); T.env.allowLocalModels = false; RawImage = T.RawImage;
       const cvP = loadCv();
-      proc = await T.AutoProcessor.from_pretrained(m.model);
-      model = await T.AutoModel.from_pretrained(m.model, { dtype: m.dtype, device: "wasm", progress_callback: p => { if (p.status === "progress") self.postMessage({ t: "prog", f: p.file, l: p.loaded, n: p.total }); } });
+      if (m.onnx) {
+        S = m.entrada || 224;
+        ort = await import(ORT_DIR + "ort.wasm.min.mjs");
+        ort.env.wasm.wasmPaths = ORT_DIR;
+        sess = await ort.InferenceSession.create(new Uint8Array(m.onnx), { executionProviders: ["wasm"], graphOptimizationLevel: "all" });
+      } else {
+        const T = await import(TF_URL); T.env.allowLocalModels = false; RawImage = T.RawImage;
+        proc = await T.AutoProcessor.from_pretrained(m.model);
+        model = await T.AutoModel.from_pretrained(m.model, { dtype: m.dtype, device: "wasm", progress_callback: p => { if (p.status === "progress") self.postMessage({ t: "prog", f: p.file, l: p.loaded, n: p.total }); } });
+      }
       await cvP;
       self.postMessage({ t: "ready", cv: !!cv });
     }

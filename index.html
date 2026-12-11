@@ -346,24 +346,25 @@ async function artFiles(force){
   const old=cm?await cm.json():null;
   const fresh=!old||force||(net&&net.gerado!==old.gerado);
   if(fresh){if(!net)throw new Error("sem internet para baixar o pacote");
-    for(const f of ["vetores.bin","ids.bin"]){drawArt("Baixando "+(f==="vetores.bin"?"o índice de artes":"os nomes")+"…");const r=await fetch("dados/arte/"+f,{cache:"no-cache"});if(!r.ok)throw new Error("falhou "+f);
+    for(const f of ["vetores.bin","ids.bin",...(net.onnx?[net.onnx]:[])]){drawArt("Baixando "+(f==="vetores.bin"?"o índice de artes":f==="ids.bin"?"os nomes":"o modelo de reconhecimento")+"…");const r=await fetch("dados/arte/"+f,{cache:"no-cache"});if(!r.ok)throw new Error("falhou "+f);
       const n=+r.headers.get("content-length")||0;const rd=r.body.getReader();const parts=[];let got=0;for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;if(n)artBar(got/n)}
       await c.put("dados/arte/"+f,new Response(new Blob(parts)))}
     await c.put("dados/arte/meta.json",net._r);meta=net}else meta=old;
   const vec=await (await c.match("dados/arte/vetores.bin")).arrayBuffer(),ids=await (await c.match("dados/arte/ids.bin")).arrayBuffer();
-  return {meta,vec,ids};
+  let onnx=null;if(meta.onnx){const r=await c.match("dados/arte/"+meta.onnx);if(!r)return artFiles(true);onnx=await r.arrayBuffer()}
+  return {meta,vec,ids,onnx};
 }
 async function artStart(force){
   if(ART.st==="loading")return;ART.st="loading";drawArt();
   try{
-    const {meta,vec,ids}=await artFiles(force);ART.meta=meta;
+    const {meta,vec,ids,onnx}=await artFiles(force);ART.meta=meta;
     artOn=true;try{localStorage.setItem("arte","1")}catch(e){}
     // com a câmera ainda fechada, só baixa: o modelo liga depois que a câmera abrir
     if($("start")){ART.st="off";artBar(null);drawArt();return}
     if(ART.w)ART.w.terminate();
     const w=new Worker("arte-worker.js");ART.w=w;
     await new Promise((ok,bad)=>{setTimeout(()=>bad(new Error("demorou demais para carregar")),120000);w.onerror=e=>bad(new Error("o navegador não abriu o leitor de arte"));w.onmessage=e=>{const m=e.data;if(m.t==="ready"){ART.cv=m.cv;ok()}else if(m.t==="err")bad(new Error(m.e));else if(m.t==="prog"&&m.n){drawArt("Baixando o modelo de reconhecimento…");artBar(m.l/m.n)}};
-      w.postMessage({t:"init",vec,ids,dim:meta.dim,scale:meta.escala,model:meta.modelo,dtype:meta.dtype,arte:meta.arte||[.08,.11,.84,.45]},[vec,ids])});
+      w.postMessage({t:"init",vec,ids,onnx,entrada:meta.entrada,dim:meta.dim,scale:meta.escala,model:meta.modelo,dtype:meta.dtype,arte:meta.arte||[.08,.11,.84,.45]},onnx?[vec,ids,onnx]:[vec,ids])});
     w.onmessage=artMsg;ART.st="ready";artOn=true;try{localStorage.setItem("arte","1")}catch(e){}
     ART.nid=new Map(meta.nomes.map((n,i)=>[n,i]));artAllow();artBar(null);drawArt();artLoop();
   }catch(e){ART.st="off";artBar(null);drawArt("Não consegui preparar o reconhecimento pela arte: "+e.message+". A leitura pelo nome continua funcionando.")}
