@@ -1,0 +1,16 @@
+{
+  "name": "tradumana-android",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Casca Android (Capacitor) do TraduMana",
+  "scripts": {
+    "sync": "cap sync android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^9.2.0",
+    "@capacitor/core": "^9.2.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^9.2.0"
+  }
+}

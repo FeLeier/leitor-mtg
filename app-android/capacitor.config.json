@@ -1,0 +1,20 @@
+{
+  "appId": "br.tradumana.app",
+  "appName": "TraduMana",
+  "webDir": "www",
+  "backgroundColor": "#0e0b1f",
+  "server": {
+    "url": "https://feleier.github.io/leitor-mtg/",
+    "errorPath": "erro.html",
+    "androidScheme": "https"
+  },
+  "android": {
+    "backgroundColor": "#0e0b1f",
+    "webContentsDebuggingEnabled": false
+  },
+  "plugins": {
+    "SystemBars": {
+      "style": "DARK"
+    }
+  }
+}

@@ -1,0 +1,76 @@
+name: APK Android (TraduMana)
+# Gera o APK instalável fora das lojas e publica em
+# https://github.com/FeLeier/leitor-mtg/releases/latest
+# O APK abre o site feleier.github.io/leitor-mtg, então mudanças no app web
+# chegam sozinhas; só é preciso recompilar quando muda algo em app-android/.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, "claude/**"]
+    paths: ["app-android/**", ".github/workflows/apk.yml"]
+permissions:
+  contents: write
+concurrency: apk
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    defaults:
+      run:
+        working-directory: app-android
+    env:
+      VERSAO_CODIGO: ${{ github.run_number }}
+      VERSAO_NOME: "0.1.${{ github.run_number }}"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: "24", cache: npm, cache-dependency-path: app-android/package-lock.json }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: "21", cache: gradle }
+      - run: npm ci
+      - run: npx cap sync android
+      - name: Chave de assinatura própria (se existir nos segredos)
+        env:
+          CHAVE_BASE64: ${{ secrets.CHAVE_BASE64 }}
+        run: |
+          if [ -n "$CHAVE_BASE64" ]; then
+            echo "$CHAVE_BASE64" | base64 -d > "$RUNNER_TEMP/chave.jks"
+            echo "CHAVE_ARQUIVO=$RUNNER_TEMP/chave.jks" >> "$GITHUB_ENV"
+            echo "Usando a chave própria."
+          else
+            echo "Usando a chave de testes do repositório."
+          fi
+      - name: Compila APK (instalar) e AAB (Play Store)
+        working-directory: app-android/android
+        env:
+          CHAVE_SENHA: ${{ secrets.CHAVE_SENHA }}
+          CHAVE_APELIDO: ${{ secrets.CHAVE_APELIDO }}
+          CHAVE_SENHA_ITEM: ${{ secrets.CHAVE_SENHA_ITEM }}
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon assembleRelease bundleRelease
+          mkdir -p ../saida
+          cp app/build/outputs/apk/release/app-release.apk ../saida/TraduMana.apk
+          cp app/build/outputs/bundle/release/app-release.aab ../saida/TraduMana-playstore.aab
+          ls -la ../saida
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TraduMana-${{ env.VERSAO_NOME }}
+          path: app-android/saida/
+      - name: Publica o APK para download
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete apk-teste --yes --cleanup-tag 2>/dev/null || true
+          cat > /tmp/notas.md <<NOTAS
+          Versão de testes ${VERSAO_NOME} do TraduMana para Android (fora das lojas).
+
+          **Como instalar:** abra esta página no celular Android, toque em **TraduMana.apk**, depois em Abrir. Se o celular pedir, permita "instalar apps desta fonte" para o navegador e toque em Instalar.
+
+          Ao abrir pela primeira vez, permita a câmera e espere o app baixar o banco de cartas (precisa de internet nessa hora).
+
+          Conteúdo de fã, não oficial, não aprovado nem endossado pela Wizards of the Coast.
+          NOTAS
+          gh release create apk-teste saida/TraduMana.apk \
+            --target "$GITHUB_SHA" --title "TraduMana ${VERSAO_NOME} (teste Android)" \
+            --notes-file /tmp/notas.md --latest
