@@ -206,6 +206,16 @@ summary{cursor:pointer;min-height:36px;display:flex;align-items:center}
 .ov.on{display:flex}
 .pane{width:100%;max-height:88%;overflow-y:auto;background:var(--panel);border-radius:20px 20px 0 0;padding:16px 16px calc(env(safe-area-inset-bottom) + 16px)}
 .pane h3{margin:0 0 4px;font:700 20px Sora,sans-serif}
+.big{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:4px 0 10px}.big b{font:700 26px Sora,sans-serif;background:var(--g);-webkit-background-clip:text;background-clip:text;color:transparent}.big span{color:var(--mute);font-size:14px}
+.ch .opt{flex-direction:column;align-items:flex-start;text-align:left;border-radius:14px;min-height:60px;padding:10px 14px;gap:2px;width:100%}.ch .opt b{font-weight:600;font-size:15px}.ch .opt small{color:var(--mute);font-size:13px}
+.itxt{width:100%;min-height:150px;margin-top:10px;border-radius:12px;border:1px solid var(--line);background:#120e26;color:var(--ink);font:15px/1.4 Inter,system-ui,sans-serif;padding:10px 12px;resize:vertical}
+.crumb{display:flex;align-items:center;gap:10px;margin:8px 0 4px;min-height:48px}.crumb .icon{background:#211a42;border-color:var(--line);font-size:22px;flex:none}
+.pth{display:flex;flex-direction:column;min-width:0}.pth>span{font-size:13px;color:var(--mute)}.pth b{font:700 18px Sora,sans-serif}.pth small{color:var(--mute);font-size:13px}
+.lnk{all:unset;cursor:pointer;color:var(--acc);padding:2px 0}.lnk:focus-visible{outline:2px solid var(--acc)}
+.tab header #dtitle{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tab header #dback{font-size:22px}
+.tab header [hidden]{display:none}
+.qr{display:flex;align-items:center;gap:10px;padding:8px 0}.qr span{flex:1;min-width:0}.qr button{min-width:46px;font-size:20px}.qr b{min-width:28px;text-align:center}
 .pane .sub{color:var(--mute);margin:0 0 10px;font-size:15px}
 .ch{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
 .ch button{min-height:40px;border-radius:99px;font-size:14px;display:flex;gap:6px;align-items:center}
@@ -230,7 +240,7 @@ summary{cursor:pointer;min-height:36px;display:flex;align-items:center}
 </style>
 </head>
 <body>
-<svg style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true"><defs><linearGradient id="tmg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8b5cf6"/><stop offset=".55" stop-color="#6d5dfc"/><stop offset="1" stop-color="#22d3ee"/></linearGradient></defs><symbol id="tmlogo" viewBox="0 0 120 180"><path d="M12 0h96a12 12 0 0 1 12 12v134a12 12 0 0 1-12 12H44l-28 20v-20h-4A12 12 0 0 1 0 146V12A12 12 0 0 1 12 0z" fill="url(#tmg)"/><path d="M60 30c3 24 9 30 33 33-24 3-30 9-33 33-3-24-9-30-33-33 24-3 30-9 33-33z" fill="#0e0b1f"/><path d="M96 14c1 8 3 10 11 11-8 1-10 3-11 11-1-8-3-10-11-11 8-1 10-3 11-11z" fill="#0e0b1f"/><rect x="18" y="118" width="84" height="10" rx="5" fill="#0e0b1f"/><rect x="18" y="136" width="58" height="10" rx="5" fill="#0e0b1f"/></symbol><symbol id="i-cam" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></symbol><symbol id="i-hist" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.5-5.8M4 4v4h4"/><path d="M12 8v4l3 2"/></symbol><symbol id="i-deck" viewBox="0 0 24 24"><rect x="6" y="3" width="12" height="17" rx="2"/><path d="M3 7v12a2 2 0 0 0 2 2h9"/></symbol><symbol id="i-tag" viewBox="0 0 24 24"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.5"/></symbol><symbol id="i-box" viewBox="0 0 24 24"><path d="M3 7l9-4 9 4-9 4zM3 7v10l9 4 9-4V7M12 11v10"/></symbol><symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17.5v.01"/></symbol><symbol id="i-torch" viewBox="0 0 24 24"><path d="M8 3h8l-1 6H9zM9 9l1 12h4l1-12M12 13v3"/></symbol><symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></symbol><symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l5 5"/></symbol><symbol id="i-pause" viewBox="0 0 24 24"><path d="M9 6v12M15 6v12"/></symbol><symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z"/></symbol><symbol id="i-swap" viewBox="0 0 24 24"><path d="M7 7h12l-3-3M17 17H5l3 3"/></symbol><symbol id="i-flip" viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="15" rx="2"/><path d="M3 17a9 5 0 0 0 16 2M19 15v4h-4"/></symbol><symbol id="i-read" viewBox="0 0 24 24"><path d="M4 5h6a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H4zM20 5h-6a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h6z"/></symbol></svg>
+<svg style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true"><defs><linearGradient id="tmg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8b5cf6"/><stop offset=".55" stop-color="#6d5dfc"/><stop offset="1" stop-color="#22d3ee"/></linearGradient></defs><symbol id="tmlogo" viewBox="0 0 120 180"><path d="M12 0h96a12 12 0 0 1 12 12v134a12 12 0 0 1-12 12H44l-28 20v-20h-4A12 12 0 0 1 0 146V12A12 12 0 0 1 12 0z" fill="url(#tmg)"/><path d="M60 30c3 24 9 30 33 33-24 3-30 9-33 33-3-24-9-30-33-33 24-3 30-9 33-33z" fill="#0e0b1f"/><path d="M96 14c1 8 3 10 11 11-8 1-10 3-11 11-1-8-3-10-11-11 8-1 10-3 11-11z" fill="#0e0b1f"/><rect x="18" y="118" width="84" height="10" rx="5" fill="#0e0b1f"/><rect x="18" y="136" width="58" height="10" rx="5" fill="#0e0b1f"/></symbol><symbol id="i-cam" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></symbol><symbol id="i-hist" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.5-5.8M4 4v4h4"/><path d="M12 8v4l3 2"/></symbol><symbol id="i-deck" viewBox="0 0 24 24"><rect x="6" y="3" width="12" height="17" rx="2"/><path d="M3 7v12a2 2 0 0 0 2 2h9"/></symbol><symbol id="i-tag" viewBox="0 0 24 24"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.5"/></symbol><symbol id="i-box" viewBox="0 0 24 24"><path d="M3 7l9-4 9 4-9 4zM3 7v10l9 4 9-4V7M12 11v10"/></symbol><symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17.5v.01"/></symbol><symbol id="i-torch" viewBox="0 0 24 24"><path d="M8 3h8l-1 6H9zM9 9l1 12h4l1-12M12 13v3"/></symbol><symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></symbol><symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l5 5"/></symbol><symbol id="i-pause" viewBox="0 0 24 24"><path d="M9 6v12M15 6v12"/></symbol><symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z"/></symbol><symbol id="i-swap" viewBox="0 0 24 24"><path d="M7 7h12l-3-3M17 17H5l3 3"/></symbol><symbol id="i-flip" viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="15" rx="2"/><path d="M3 17a9 5 0 0 0 16 2M19 15v4h-4"/></symbol><symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 6a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol><symbol id="i-read" viewBox="0 0 24 24"><path d="M4 5h6a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H4zM20 5h-6a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h6z"/></symbol></svg>
 <div class="app" id="app">
   <video id="v" playsinline muted></video>
   <canvas id="quad" class="quad" aria-hidden="true"></canvas>
@@ -299,20 +309,9 @@ summary{cursor:pointer;min-height:36px;display:flex;align-items:center}
 </section>
 
 <!-- DECKS -->
-<section class="tab" id="deckpg" aria-label="Meu deck">
-  <header><h2>Meu deck</h2><button class="icon" data-go="cfg" aria-label="Ajustes"><svg class="ico"><use href="#i-gear"/></svg></button></header>
-  <div class="body">
-    <div class="deckbox">
-      <div id="deckview"></div>
-      <details id="deckedit"><summary id="decksum">Importar lista do deck</summary>
-        <textarea id="decktxt" placeholder="Cole a lista aqui, uma carta por linha. Ex.: 1x Sol Ring"></textarea>
-        <div class="row"><button id="deckfile">Abrir arquivo .txt</button><button class="pri" id="deckload">Importar</button></div>
-        <input type="file" id="deckinput" accept=".txt,text/plain" hidden>
-      </details>
-    </div>
-    <div class="row" style="margin-top:14px"><button class="pri" id="deckscan">Escanear cartas para o deck</button></div>
-    <p class="deckinfo" style="margin-top:18px">Com um deck importado, a câmera procura só as cartas dele: lê mais rápido e erra menos. As imagens baixadas ficam no celular.</p>
-  </div>
+<section class="tab" id="deckpg" aria-label="Decks">
+  <header><button class="icon" id="dback" hidden aria-label="Voltar para Meus decks">‹</button><h2 id="dtitle">Meus decks</h2><button class="icon" id="dren" hidden aria-label="Renomear deck">✎</button><button class="icon" data-go="cfg" aria-label="Ajustes"><svg class="ico"><use href="#i-gear"/></svg></button></header>
+  <div class="body"><div id="deckview"></div></div>
 </section>
 
 <!-- PREÇO -->
@@ -320,6 +319,7 @@ summary{cursor:pointer;min-height:36px;display:flex;align-items:center}
   <header><h2>Preço</h2><button class="icon" data-go="cfg" aria-label="Ajustes"><svg class="ico"><use href="#i-gear"/></svg></button></header>
   <div class="body">
     <div class="find"><input id="pq" placeholder="Buscar preço de uma carta" autocomplete="off" aria-label="Buscar preço de uma carta"><ul class="sug" id="psug"></ul></div>
+    <div class="row" style="margin-top:10px"><button class="pri" id="pscan">Escanear para ver preço</button></div>
     <div id="pcard"></div>
     <h3 class="h3">Pesquisas recentes</h3>
     <ul class="list" id="prec"></ul>
@@ -333,12 +333,14 @@ summary{cursor:pointer;min-height:36px;display:flex;align-items:center}
 <section class="tab" id="colpg" aria-label="Minha coleção">
   <header><h2>Minha coleção</h2><button class="icon" data-go="cfg" aria-label="Ajustes"><svg class="ico"><use href="#i-gear"/></svg></button></header>
   <div class="body">
-    <p class="deckinfo" id="colinfo"></p>
-    <div class="row" style="margin-top:10px"><button class="pri" id="colscan">Escanear coleção</button><button id="colexp">Exportar lista</button></div>
+    <div class="deckinfo" id="colinfo"></div>
+    <div class="row" style="margin-top:10px"><button class="pri" id="colscan">Escanear coleção</button><button id="colimp">Importar lista</button></div>
     <input class="colfind" id="colq" placeholder="Filtrar pelo nome" autocomplete="off" aria-label="Filtrar coleção">
-    <div class="grid" id="colgrid"></div>
-    <div class="row" style="margin-top:18px"><button id="colclr">Apagar coleção</button></div>
-    <p class="deckinfo" style="margin-top:12px">Toque numa carta para tirar uma cópia. A coleção fica guardada só neste celular.</p>
+    <div class="fbar" id="cfil"></div>
+    <label class="tog"><input type="checkbox" id="cpastas" checked> Organizar em pastas</label>
+    <div id="colgrid"></div>
+    <div class="row" style="margin-top:18px"><button id="colexp">Exportar lista</button><button id="colclr">Apagar coleção</button></div>
+    <p class="deckinfo" style="margin-top:12px">Toque numa pasta para abrir e na seta para voltar. Toque numa carta para somar, tirar ou ver a tradução. A coleção fica guardada só neste celular.</p>
   </div>
 </section>
 
@@ -612,107 +614,206 @@ const DATA=Promise.all([getj("dados/arena_pt.json"),getj("dados/impressas_pt.jso
 if("serviceWorker" in navigator){const had=!!navigator.serviceWorker.controller;navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>r.update()).catch(()=>{});
   let done=false;navigator.serviceWorker.addEventListener("controllerchange",()=>{if(had&&!done&&$("start")){done=true;location.reload()}})}
 
-/* ===== Meu deck ===== */
-let DECK={cards:[],only:true,imgs:{}};try{DECK=Object.assign(DECK,JSON.parse(localStorage.getItem("deck")||"{}"))}catch(e){}
-let DECKN=[],DECKK=[];
+/* ===== Decks, coleção e escaneamento (etapa 2) ===== */
 const BASIC=new Set(["plains","island","swamp","mountain","forest","wastes"]);
-const deckOn=()=>!SCAN&&DECK.only&&DECKN.length>0;
-function saveDeck(){try{localStorage.setItem("deck",JSON.stringify(DECK))}catch(e){}}
-function rebuildDeck(){DECKN=DECK.cards.map(c=>c.n);DECKK=DECKN.map(norm);drawDeck();artAllow()}
+const ptName=n=>(ARENA[n]&&ARENA[n][0])||(PRINT[n]&&PRINT[n].pt.faces[0].name)||(IA[n]&&IA[n][0])||"";
+const ptType=n=>(ARENA[n]&&ARENA[n][1])||(PRINT[n]&&PRINT[n].pt.faces[0].type)||(IA[n]&&IA[n][1])||"";
+const store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const load=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k)||"null");return v==null?d:v}catch(e){return d}};
+// ---- dados das cartas no Scryfall (preço, cores, custo), guardados no celular ----
+let META=load("meta_cartas",{});
+async function ensureMeta(names,maxAge=12*36e5){
+  const now=Date.now(),need=[...new Set(names)].filter(n=>!META[n]||now-META[n].t>maxAge);
+  for(let i=0;i<need.length;i+=75){
+    try{const r=await fetch("https://api.scryfall.com/cards/collection",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({identifiers:need.slice(i,i+75).map(name=>({name}))})});
+      const j=await r.json();for(const x of j.data||[]){const f=x.card_faces?x.card_faces[0]:x;META[x.name.split(" // ")[0]]={u:usdv(x.prices),c:x.colors||f.colors||[],m:x.cmc,mc:f.mana_cost||x.mana_cost||"",tl:f.type_line||x.type_line||"",id:x.id,set:x.set_name,img:((x.image_uris||f.image_uris)||{}).normal||"",t:now}}}catch(e){break}
+    await new Promise(r=>setTimeout(r,120));
+  }
+  store("meta_cartas",META);
+}
+const EN2PT={Creature:"Criatura",Artifact:"Artefato",Enchantment:"Encantamento",Instant:"Mágica Instantânea",Sorcery:"Feitiço",Land:"Terreno",Planeswalker:"Planeswalker",Battle:"Batalha"};
+function tpOf(n){const t=ptType(n);if(t)return t;const e=(META[n]||{}).tl||"";const[a,b]=e.split("—");return Object.entries(EN2PT).filter(([k])=>a.includes(k)).map(x=>x[1]).join(" ")+(b?" — "+b.trim():"")}
+const metaD=n=>({tp:tpOf(n),colors:(META[n]||{}).c,cmc:(META[n]||{}).m});
+const valOf=(n,q=1)=>{const u=(META[n]||{}).u;return u&&USD?u*USD.v*q:0};
+// ---- decks ----
+let DECKS=load("decks",null),ACTIVE=load("deck_ativo",null),IMGS=load("imagens",{});
+if(!Array.isArray(DECKS)){DECKS=[];const o=load("deck",null);if(o&&o.cards&&o.cards.length){DECKS.push({id:"d"+Date.now(),nome:"Meu deck",cards:o.cards});if(o.only!==false)ACTIVE=DECKS[0].id;Object.assign(IMGS,o.imgs||{})}}
+let DECK={cards:[]},DECKN=[],DECKK=[],DOPEN=null;
+const deckById=id=>DECKS.find(d=>d.id===id);
+const deckOn=()=>!SCAN&&!!ACTIVE&&DECKN.length>0;
+function saveDeck(){store("decks",DECKS);store("deck_ativo",ACTIVE);store("imagens",IMGS)}
+function rebuildDeck(){DECK=deckById(ACTIVE)||{cards:[]};if(!deckById(ACTIVE))ACTIVE=null;DECKN=DECK.cards.map(c=>c.n);DECKK=DECKN.map(norm);drawDecks();artAllow()}
 function parseDeck(txt){
   const out=[],miss=[];
   for(let line of txt.split(/\r?\n/)){
     line=line.trim();if(!line||/^(deck|sideboard|commander|maybeboard|\/\/|#)/i.test(line))continue;
     const m=line.match(/^(\d+)\s*x?\s+(.+)$/i);let q=1,n=line;if(m){q=+m[1];n=m[2]}
     n=n.replace(/\s+\([A-Z0-9]{2,6}\)\s*[\w-]*\s*$/i,"").replace(/\s+\*[A-Z]\*$/,"").split(" // ")[0].trim();
-    if(BASIC.has(norm(n)))continue;
-    let name=NAMES.find(x=>norm(x)===norm(n));
-    if(!name){const b=best(n,NAMES,KEYS);if(b&&b.score>=.85)name=b.name}
-    if(name){const ex=out.find(c=>c.n===name);if(ex)ex.q+=q;else out.push({n:name,q})}else miss.push(n);
+    addParsed(out,miss,n,q);
   }
   return {out,miss};
 }
-// ---- escanear (deck ou coleção) ----
-let COL={};try{COL=JSON.parse(localStorage.getItem("colecao")||"{}")||{}}catch(e){}
-function saveCol(){try{localStorage.setItem("colecao",JSON.stringify(COL))}catch(e){}}
-const ptName=n=>(ARENA[n]&&ARENA[n][0])||(PRINT[n]&&PRINT[n].pt.faces[0].name)||(IA[n]&&IA[n][0])||"";
-let scanLog=[],scanSeen=0,scanCur=null;
-function qty(n){if(SCAN==="col")return COL[n]||0;const c=DECK.cards.find(c=>c.n===n);return c?c.q:0}
-function addQty(n,d){
-  if(SCAN==="col"){COL[n]=(COL[n]||0)+d;if(COL[n]<=0)delete COL[n];saveCol()}
-  else{let c=DECK.cards.find(c=>c.n===n);if(!c&&d>0){c={n,q:0};DECK.cards.push(c)}if(c){c.q+=d;if(c.q<=0)DECK.cards=DECK.cards.filter(x=>x!==c)}saveDeck();DECKN=DECK.cards.map(c=>c.n);DECKK=DECKN.map(norm)}
+function addParsed(out,miss,n,q){
+  if(!n||BASIC.has(norm(n)))return;
+  let name=NAMES.find(x=>norm(x)===norm(n));
+  if(!name){const b=best(n,NAMES,KEYS);if(b&&b.score>=.85)name=b.name}
+  if(name){const ex=out.find(c=>c.n===name);if(ex)ex.q+=q;else out.push({n:name,q})}else miss.push(n);
 }
-function scanTotal(){return SCAN==="col"?Object.values(COL).reduce((a,b)=>a+b,0):DECK.cards.reduce((a,c)=>a+c.q,0)}
+function parseCSV(txt){
+  const rows=[];let row=[],f="",q=false;
+  for(let i=0;i<txt.length;i++){const c=txt[i];if(q){if(c==='"'){if(txt[i+1]==='"'){f+='"';i++}else q=false}else f+=c}else if(c==='"')q=true;else if(c===","||c===";"){row.push(f);f=""}else if(c==="\n"||c==="\r"){if(c==="\r"&&txt[i+1]==="\n")i++;row.push(f);rows.push(row);row=[];f=""}else f+=c}
+  if(f||row.length){row.push(f);rows.push(row)}
+  const h=(rows.shift()||[]).map(x=>norm(x));const ni=h.findIndex(x=>x==="name"||x==="cardname"||x==="nome"),qi=h.findIndex(x=>["quantity","count","qty","quantidade","qtd"].includes(x));
+  const out=[],miss=[];if(ni<0)return {out,miss,err:"Não achei a coluna com o nome da carta (Name)."};
+  for(const r of rows){const n=(r[ni]||"").split(" // ")[0].trim();if(!n)continue;addParsed(out,miss,n,qi>=0?(parseInt(r[qi])||1):1)}
+  return {out,miss};
+}
+async function fetchDeckLink(url){
+  let m=url.match(/moxfield\.com\/decks\/([\w-]+)/);
+  if(m){const r=await fetch("https://api2.moxfield.com/v3/decks/all/"+m[1]);if(!r.ok)throw 0;const j=await r.json();const out=[],miss=[];
+    const board=(j.boards&&j.boards.mainboard&&j.boards.mainboard.cards)||j.mainboard||{};for(const c of Object.values(board))addParsed(out,miss,(c.card&&c.card.name||"").split(" // ")[0],c.quantity||1);
+    const cmd=(j.boards&&j.boards.commanders&&j.boards.commanders.cards)||{};for(const c of Object.values(cmd))addParsed(out,miss,(c.card&&c.card.name||"").split(" // ")[0],c.quantity||1);
+    return {out,miss,nome:j.name}}
+  m=url.match(/archidekt\.com\/(?:api\/)?decks\/(\d+)/);
+  if(m){const r=await fetch("https://archidekt.com/api/decks/"+m[1]+"/");if(!r.ok)throw 0;const j=await r.json();const out=[],miss=[];
+    for(const c of j.cards||[]){if((c.categories||[]).some(x=>/sideboard|maybeboard/i.test(x)))continue;addParsed(out,miss,((c.card&&c.card.oracleCard&&c.card.oracleCard.name)||"").split(" // ")[0],c.quantity||1)}
+    return {out,miss,nome:j.name}}
+  throw 1;
+}
+// ---- coleção: entradas com origem (tipo, preco, deck) ----
+let COLX=load("colecao2",null);
+if(!Array.isArray(COLX)){COLX=Object.entries(load("colecao",{})).map(([n,q])=>({n,q,o:"tipo"}))}
+const saveCol=()=>store("colecao2",COLX);
+const colQty=n=>COLX.filter(x=>x.n===n).reduce((s,x)=>s+x.q,0);
+function colAdd(n,d,o="tipo",dk){
+  let e=COLX.find(x=>x.n===n&&x.o===o&&(o!=="deck"||x.d===dk));
+  if(!e&&d>0){e={n,q:0,o};if(o==="deck")e.d=dk;COLX.push(e)}
+  if(e){e.q+=d;if(e.q<=0)COLX=COLX.filter(x=>x!==e)}saveCol();
+}
+function colTake(n){for(const o of ["tipo","preco","deck"]){const e=COLX.find(x=>x.n===n&&x.o===o);if(e){colAdd(n,-1,o,e.d);return true}}return false}
+// ---- escanear (deck, coleção ou preço) ----
+let scanLog=[],scanSeen=0,scanCur=null,SCANOPT={};
+function qty(n){if(SCAN==="col")return colQty(n);if(SCAN==="price")return scanLog.filter(x=>x.n===n).reduce((s,x)=>s+x.d,0);const d=deckById(SCANOPT.deck),c=d&&d.cards.find(c=>c.n===n);return c?c.q:0}
+function addQty(n,d,log=true){
+  if(SCAN==="col")colAdd(n,d,"tipo");
+  else if(SCAN==="price"){if(SCANOPT.col)colAdd(n,d,"preco")}
+  else{const dk=deckById(SCANOPT.deck);if(!dk)return;let c=dk.cards.find(c=>c.n===n);if(!c&&d>0){c={n,q:0};dk.cards.push(c)}if(c){c.q+=d;if(c.q<=0)dk.cards=dk.cards.filter(x=>x!==c)}
+    if(SCANOPT.col==="bloco")colAdd(n,d,"deck",dk.id);else if(SCANOPT.col==="tirar"){if(d>0){if(!colTake(n))c&&(c.semcol=(c.semcol||0)+1)}else colAdd(n,1,"tipo")}
+    saveDeck()}
+}
+function scanTotal(){if(SCAN==="price"){const v=scanLog.reduce((s,x)=>s+valOf(x.n,x.d),0);return v?brl(v):""}if(SCAN==="col")return COLX.reduce((a,b)=>a+b.q,0)+" cartas";const d=deckById(SCANOPT.deck);return (d?d.cards.reduce((a,c)=>a+c.q,0):0)+" cartas"}
 function drawScan(flash){
-  $("scantot").textContent=scanTotal()+" cartas";
+  $("scantot").textContent=scanTotal();
   const n=scanCur;const box=$("scanname");
-  if(n){const pt=ptName(n);box.replaceChildren(document.createTextNode(pt||n));if(pt&&pt!==n)box.append(el("small",null,n));$("scanq").textContent=qty(n)+"x"}
+  if(n){const pt=ptName(n);box.replaceChildren(document.createTextNode(pt||n));const sub=[pt&&pt!==n?n:"",SCAN==="price"&&META[n]&&META[n].u?(USD?brl(META[n].u*USD.v)+" · ":"")+"US$ "+META[n].u.toFixed(2):""].filter(Boolean).join(" · ");if(sub)box.append(el("small",null,sub));$("scanq").textContent=qty(n)+"x"}
   else{box.textContent="Aponte para uma carta. Cada carta lida entra na lista.";$("scanq").textContent=""}
   $("scanminus").disabled=$("scanplus").disabled=!n;$("scanundo").disabled=!scanLog.length;
-  $("scanrec").replaceChildren(...scanLog.slice(-8).reverse().map(x=>el("span",null,"+"+x.d+" "+(ptName(x.n)||x.n))));
+  $("scanrec").replaceChildren(...scanLog.slice(-8).reverse().map(x=>el("span",null,(x.d>0?"+":"")+x.d+" "+(ptName(x.n)||x.n))));
   if(flash){const b=$("scanlast");b.classList.remove("flash");void b.offsetWidth;b.classList.add("flash")}
 }
 function scanHit(n){
   const now=performance.now();
-  // a mesma carta parada na frente da câmera não conta de novo; tire e aponte de novo para somar
   if(n===scanCur&&now-scanSeen<2500){scanSeen=now;return}
   scanSeen=now;scanCur=n;addQty(n,1);scanLog.push({n,d:1});state("ok","Adicionada");
   if(navigator.vibrate)navigator.vibrate(40);drawScan(true);
+  if(SCAN==="price")Promise.all([ensureMeta([n]),cotacao()]).then(()=>{PREC=[n,...PREC.filter(x=>x!==n)].slice(0,8);store("precos_recentes",PREC);if(scanCur===n)drawScan()});
 }
-async function startScan(to){
-  SCAN=to;scanLog=[];scanCur=null;scanSeen=0;
+async function startScan(to,opt){
+  SCAN=to;SCANOPT=opt||{};scanLog=[];scanCur=null;scanSeen=0;
   go("cam");document.body.classList.add("scanning");
-  $("scanto").textContent=to==="col"?"Minha coleção":"Meu deck";
+  $("scanto").textContent=to==="col"?"Minha coleção":to==="price"?"ver preço"+(SCANOPT.col?" e guardar":""):(deckById(SCANOPT.deck)||{}).nome||"deck";
   $("app").classList.add("scanning");$("read").classList.remove("on");openSheet(false);drawScan();
   try{await startCam()}catch(e){stopScan(false);return}
   setLive(true);streak=0;last=null;artAllow();
 }
 function stopScan(reopen=true){
   const to=SCAN;SCAN=null;$("app").classList.remove("scanning");document.body.classList.remove("scanning");streak=0;last=null;
-  rebuildDeck();drawCol();if(reopen&&to)(to==="col"?openCol:openDeck)(true);
+  rebuildDeck();if(reopen&&to)go(to==="col"?"col":to==="price"?"price":"decks");
 }
 $("scanplus").onclick=()=>{if(scanCur){addQty(scanCur,1);scanLog.push({n:scanCur,d:1});drawScan(true)}};
 $("scanminus").onclick=()=>{if(scanCur&&qty(scanCur)>0){addQty(scanCur,-1);scanLog.push({n:scanCur,d:-1});drawScan()}};
 $("scanundo").onclick=()=>{const x=scanLog.pop();if(x){addQty(x.n,-x.d);scanCur=x.n;scanSeen=performance.now();drawScan()}};
 $("scandone").onclick=()=>stopScan(true);
-$("deckscan").onclick=()=>startScan("deck");
-$("colscan").onclick=()=>startScan("col");
-function openCol(o){if(o){drawCol();go("col")}}
-function drawCol(){
-  const ns=Object.keys(COL),tot=Object.values(COL).reduce((a,b)=>a+b,0);
-  $("colinfo").textContent=ns.length?`${tot} cartas, ${ns.length} diferentes`:"Coleção vazia. Toque em Escanear coleção e passe as cartas na frente da câmera, uma de cada vez.";
-  $("colexp").disabled=$("colclr").disabled=!ns.length;
-  const f=norm($("colq").value||"");const g=$("colgrid");g.replaceChildren();
-  for(const n of ns.sort((a,b)=>(ptName(a)||a).localeCompare(ptName(b)||b))){const pt=ptName(n);if(f&&!norm(n).includes(f)&&!norm(pt).includes(f))continue;
-    const b=el("button");b.dataset.n=n;b.append(el("span","q",COL[n]+"x"),document.createTextNode(pt||n));if(pt&&pt!==n)b.append(el("small",null,n));g.append(b)}
+function openDeck(o){if(o)go("decks")}
+function openCol(o){if(o)go("col")}
+// pergunta sobre a coleção antes de escanear para um deck
+function askColl(id){
+  const lem=load("deck_colecao",null);
+  if(lem)return startScan("deck",{deck:id,col:lem});
+  ov(`<h3>E a sua coleção?</h3><p class="sub">Muita gente deixa na coleção só as cartas que estão fora de deck. O que fazer com as cartas que você escanear?</p>
+   <div class="ch" style="flex-direction:column">
+    <button data-m="tirar" class="opt"><b>Tirar da coleção</b><small>A carta sai da coleção e passa a morar no deck</small></button>
+    <button data-m="bloco" class="opt"><b>Guardar também na coleção</b><small>Aparece na pasta Decks da coleção</small></button>
+    <button data-m="nada" class="opt"><b>Não mexer na coleção</b><small>Só monta o deck</small></button></div>
+   <label class="tog"><input type="checkbox" id="lembra"> Lembrar minha escolha</label><div class="row"><button data-x>Cancelar</button></div>`,
+   b=>{const m=b.dataset.m;if(!m)return;if($("lembra").checked)store("deck_colecao",m);closeOv();startScan("deck",{deck:id,col:m})});
 }
-$("colq").addEventListener("input",drawCol);
-$("colgrid").addEventListener("click",e=>{const b=e.target.closest("button[data-n]");if(!b)return;const n=b.dataset.n;COL[n]--;if(COL[n]<=0)delete COL[n];saveCol();drawCol()});
-$("colexp").onclick=()=>{const txt=Object.entries(COL).sort().map(([n,q])=>q+"x "+n).join("\n");const a=el("a");a.href=URL.createObjectURL(new Blob([txt],{type:"text/plain"}));a.download="minha-colecao.txt";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
-$("colclr").onclick=()=>{if(confirm("Apagar toda a coleção deste celular?")){COL={};saveCol();drawCol()}};
-drawCol();
-function deckLabel(){const n=DECK.cards.length;const b=$("deckbtn");if(b)b.innerHTML=n?(deckOn()?"Deck <b>"+n+"</b>":"Deck "+n):"Deck"}
-function openDeck(o){if(o){if(!DECK.cards.length)$("deckedit").open=true;go("decks")}}
-function drawDeck(){deckLabel();
-  const v=$("deckview");v.replaceChildren();
-  if(!DECK.cards.length){v.append(el("p","deckinfo","Nenhum deck importado. Com um deck, a leitura fica mais rápida e precisa."));$("decksum").textContent="Importar lista do deck";return}
-  const have=DECK.cards.filter(c=>DECK.imgs[c.n]).length;
-  v.append(el("p","deckinfo",`${DECK.cards.length} cartas no deck · imagens no celular: ${have} de ${DECK.cards.length}`));
-  const t=el("label","tog");const cb=el("input");cb.type="checkbox";cb.checked=DECK.only;cb.addEventListener("change",()=>{DECK.only=cb.checked;saveDeck();streak=0;last=null;artAllow()});
-  t.append(cb,document.createTextNode("Ler só cartas deste deck"));v.append(t);
-  const row=el("div","row");const dl=el("button","pri",have<DECK.cards.length?"Baixar imagens do deck":"Imagens baixadas ✓");dl.id="dlbtn";
-  const clr=el("button",null,"Remover deck");row.append(dl,clr);v.append(row);
-  const bar=el("div","bar2");bar.append(el("i"));bar.hidden=true;bar.id="dlbar";v.append(bar);
-  dl.addEventListener("click",downloadImages);
-  clr.addEventListener("click",async()=>{DECK={cards:[],only:true,imgs:{}};saveDeck();try{await caches.delete("leitor-imagens")}catch(e){}rebuildDeck()});
-  const g=el("div","grid");
-  for(const c of [...DECK.cards].sort((a,b)=>a.n.localeCompare(b.n))){const pt=(ARENA[c.n]&&ARENA[c.n][0])||(PRINT[c.n]&&PRINT[c.n].pt.faces[0].name)||(IA[c.n]&&IA[c.n][0])||"";const b=el("button");b.dataset.n=c.n;if(c.q>1)b.append(el("span","q",c.q+"x"));b.append(document.createTextNode(pt||c.n));if(pt&&pt!==c.n)b.append(el("small",null,c.n));g.append(b)}
-  g.addEventListener("click",async e=>{const b=e.target.closest("button[data-n]");if(b){shown=await info(b.dataset.n);go("cam");openRead()}});
-  v.append(g);$("decksum").textContent="Trocar o deck";
+// ---- tela Decks ----
+function drawDecks(){
+  if(!$("deckpg"))return;
+  const d=DOPEN&&deckById(DOPEN);if(!d)DOPEN=null;
+  $("dback").hidden=!d;$("dren").hidden=!d;$("dtitle").textContent=d?d.nome:"Meus decks";
+  const v=$("deckview");
+  if(!d){
+    const tot=DECKS.reduce((s,k)=>s+k.cards.reduce((a,c)=>a+valOf(c.n,c.q),0),0);
+    v.innerHTML=`${tot?`<div class="big"><b>${brl(tot)}</b><span>somando todos os decks</span></div>`:""}
+     <div class="row"><button class="pri" data-a="novo">Novo deck</button></div>
+     <ul class="list">${DECKS.map(k=>{const n=k.cards.reduce((a,c)=>a+c.q,0),val=k.cards.reduce((a,c)=>a+valOf(c.n,c.q),0);return `<li><button data-d="${escH(k.id)}"><span class="g"><b>${escH(k.nome)}${k.id===ACTIVE?' <span class="pill">lendo</span>':""}</b><small>${n} cartas</small></span><span class="r">${val?brl(val):""}</span></button></li>`}).join("")||`<li class="empty">Nenhum deck ainda. Toque em Novo deck para colar uma lista, abrir um arquivo, usar um link ou escanear as cartas.</li>`}</ul>
+     <p class="deckinfo">Marque um deck como "lendo" e a câmera procura só as cartas dele: lê mais rápido e erra menos.</p>`;
+    return;
+  }
+  const n=d.cards.reduce((a,c)=>a+c.q,0),val=d.cards.reduce((a,c)=>a+valOf(c.n,c.q),0),have=d.cards.filter(c=>IMGS[c.n]).length;
+  v.innerHTML=`<div class="big"><b>${val?brl(val):n+" cartas"}</b><span>${val?n+" cartas":""}</span></div>
+   <label class="tog"><input type="checkbox" id="donly" ${d.id===ACTIVE?"checked":""}> Ler só cartas deste deck</label>
+   <div class="row"><button class="pri" data-a="scan">Escanear cartas para o deck</button><button data-a="mais">Importar mais cartas</button></div>
+   <div class="row"><button data-a="img" id="dlbtn">${have<d.cards.length?"Baixar imagens "+have+"/"+d.cards.length:"Imagens baixadas ✓"}</button><button data-a="del">Apagar deck</button></div>
+   <div class="bar2" id="dlbar" hidden><i></i></div>
+   <ul class="list">${[...d.cards].sort((a,b)=>(ptName(a.n)||a.n).localeCompare(ptName(b.n)||b.n)).map(c=>`<li><button data-n="${escH(c.n)}"><span class="g"><b>${c.q}x ${escH(ptName(c.n)||c.n)}</b><small>${escH(c.n)}</small></span><span class="r">${valOf(c.n,c.q)?brl(valOf(c.n,c.q)):""}</span></button></li>`).join("")}</ul>`;
+  $("donly").onchange=e=>{ACTIVE=e.target.checked?d.id:null;saveDeck();rebuildDeck();streak=0;last=null};
 }
-async function downloadImages(){
+$("deckview").addEventListener("click",async e=>{const b=e.target.closest("button");if(!b)return;const d=DOPEN&&deckById(DOPEN);
+  if(b.dataset.d){DOPEN=b.dataset.d;drawDecks();$("deckpg").querySelector(".body").scrollTop=0;ensureMeta(deckById(DOPEN).cards.map(c=>c.n)).then(drawDecks);return}
+  if(b.dataset.n){shown=await info(b.dataset.n);go("cam");openRead();return}
+  const a=b.dataset.a;
+  if(a==="novo")importOv(null);else if(a==="mais")importOv(d.id);else if(a==="scan")askColl(d.id);else if(a==="img")downloadImages(d);
+  else if(a==="del")ov(`<h3>Apagar ${escH(d.nome)}?</h3><p class="sub">As cartas que estão na coleção continuam lá.</p><div class="row"><button data-x>Cancelar</button><button class="pri" data-ok>Apagar</button></div>`,bt=>{if(bt.hasAttribute("data-ok")){DECKS=DECKS.filter(x=>x!==d);COLX.forEach(x=>{if(x.o==="deck"&&x.d===d.id)x.o="tipo",delete x.d});saveCol();if(ACTIVE===d.id)ACTIVE=null;saveDeck();DOPEN=null;closeOv();rebuildDeck();toast("Deck apagado")}});
+});
+$("dback").onclick=()=>{DOPEN=null;drawDecks()};
+$("dren").onclick=()=>{const d=deckById(DOPEN);if(!d)return;ov(`<h3>Renomear deck</h3><input id="dnome" class="colfind" value="${escH(d.nome)}" aria-label="Nome do deck" maxlength="60"><div class="row"><button data-x>Cancelar</button><button class="pri" data-ok>Salvar</button></div>`,b=>{if(b.hasAttribute("data-ok")){const v=$("dnome").value.trim();if(v){d.nome=v;saveDeck();drawDecks();toast("Deck renomeado")}closeOv()}});const i=$("dnome");i.focus();i.select()};
+// importar: lista, arquivo (.txt ou .csv), link, escaneando
+function importOv(into,toCol){
+  const alvo=toCol?"para a coleção":into?"para "+deckById(into).nome:"um deck novo";
+  ov(`<h3>Importar ${escH(alvo)}</h3><p class="sub">De onde vem a lista?</p><div class="ch" style="flex-direction:column">
+    ${toCol?"":`<button class="opt" data-m="scan"><b>Escanear uma por uma</b><small>Aponte a câmera para cada carta</small></button>`}
+    <button class="opt" data-m="paste"><b>Colar lista</b><small>Formato do Arena ou "4 Lightning Bolt", uma por linha</small></button>
+    <button class="opt" data-m="file"><b>Arquivo .txt ou .csv</b><small>Exportado do ManaBox, Moxfield, Archidekt e outros</small></button>
+    ${toCol?"":`<button class="opt" data-m="link"><b>Link do deck</b><small>Moxfield ou Archidekt (deck público)</small></button>`}
+   </div><div class="row"><button data-x>Cancelar</button></div>`,b=>{const m=b.dataset.m;if(!m)return;
+    if(m==="scan"){let id=into;if(!id){const d={id:"d"+Date.now(),nome:"Deck "+(DECKS.length+1),cards:[]};DECKS.push(d);saveDeck();id=d.id;DOPEN=id}closeOv();return askColl(id)}
+    const nome=!into&&!toCol?`<input id="inome" class="colfind" placeholder="Nome do deck (opcional)" maxlength="60" aria-label="Nome do deck">`:"";
+    const campo=m==="paste"?`<textarea id="itxt" class="itxt" placeholder="1 Sol Ring&#10;4 Lightning Bolt"></textarea>`:m==="file"?`<input type="file" id="ifile" accept=".txt,.csv,text/plain,text/csv" class="colfind" style="padding-top:10px">`:`<input id="ilink" class="colfind" inputmode="url" placeholder="https://moxfield.com/decks/...">`;
+    ov(`<h3>${{paste:"Colar lista",file:"Abrir arquivo",link:"Link do deck"}[m]}</h3>${nome}${campo}<p class="nota" id="imsg" hidden></p><div class="row"><button data-back>Voltar</button><button class="pri" data-ok>Importar</button></div>`,async b2=>{
+      if(b2.hasAttribute("data-back"))return importOv(into,toCol);if(!b2.hasAttribute("data-ok"))return;
+      await DATA;if(!NAMES.length){NAMES=[...new Set([...Object.keys(ARENA),...Object.keys(PRINT),...Object.keys(IA)])];KEYS=NAMES.map(norm)}
+      const msg=t=>{const p=$("imsg");p.hidden=false;p.textContent=t};let res;
+      try{if(m==="paste")res=parseDeck($("itxt").value);
+        else if(m==="file"){const f=$("ifile").files[0];if(!f)return msg("Escolha um arquivo.");const t=await f.text();res=/\.csv$/i.test(f.name)||/^[^\n]*,[^\n]*\n/.test(t)&&/name/i.test(t.split("\n")[0])?parseCSV(t):parseDeck(t)}
+        else{b2.disabled=true;b2.textContent="Buscando…";try{res=await fetchDeckLink($("ilink").value.trim())}catch(err){b2.disabled=false;b2.textContent="Importar";return msg(err===1?"Esse link não é de um deck do Moxfield ou do Archidekt.":"O site não deixou o app ler o link. No site do deck, use Exportar e copie o texto, depois cole aqui em Colar lista.")}}
+      }catch(err){return msg("Não consegui ler: "+err)}
+      if(res.err)return msg(res.err);
+      if(!res.out.length)return msg("Não reconheci nenhuma carta. Confira se é uma carta por linha, como \"1x Sol Ring\".");
+      if(toCol){for(const c of res.out)colAdd(c.n,c.q,"tipo");drawCol()}
+      else{let d=into&&deckById(into);if(!d){d={id:"d"+Date.now(),nome:(($("inome")||{}).value||"").trim()||res.nome||"Deck "+(DECKS.length+1),cards:[]};DECKS.push(d)}
+        for(const c of res.out){const ex=d.cards.find(x=>x.n===c.n);ex?ex.q+=c.q:d.cards.push({...c})}
+        if(!ACTIVE)ACTIVE=d.id;saveDeck();DOPEN=d.id;rebuildDeck();ensureMeta(d.cards.map(c=>c.n)).then(drawDecks)}
+      closeOv();toast(res.out.length+" cartas importadas"+(res.miss.length?", "+res.miss.length+" não reconhecidas":""));
+      if(res.miss.length)setTimeout(()=>ov(`<h3>Não reconheci</h3><p class="sub">${escH(res.miss.slice(0,40).join(", "))}${res.miss.length>40?"…":""}</p><button class="pri" style="width:100%" data-x>Entendi</button>`),400);
+    });
+  });
+}
+async function downloadImages(d){
   const btn=$("dlbtn"),bar=$("dlbar");btn.disabled=true;bar.hidden=false;
-  const todo=DECK.cards.map(c=>c.n);let done=0;const total=todo.length;
+  const todo=d.cards.map(c=>c.n);let done=0;const total=todo.length;
   try{
     const cache=await caches.open("leitor-imagens");
     for(let i=0;i<todo.length;i+=70){
@@ -720,7 +821,7 @@ async function downloadImages(){
       const j=await r.json();
       for(const c of j.data||[]){
         const u=(c.image_uris||(c.card_faces&&c.card_faces[0].image_uris)||{}).normal;const n=c.name.split(" // ")[0];
-        if(u){try{if(!(await cache.match(u))){const ir=await fetch(u);if(ir.ok)await cache.put(u,ir)}DECK.imgs[n]=u}catch(e){}}
+        if(u){try{if(!(await cache.match(u))){const ir=await fetch(u);if(ir.ok)await cache.put(u,ir)}IMGS[n]=u}catch(e){}}
         done++;bar.firstChild.style.width=Math.round(done/total*100)+"%";btn.textContent=`Baixando… ${done} de ${total}`;
         await new Promise(r=>setTimeout(r,60));
       }
@@ -728,24 +829,62 @@ async function downloadImages(){
     }
     saveDeck();
   }catch(e){btn.textContent="Falhou. Precisa de internet. Tentar de novo";btn.disabled=false;return}
-  rebuildDeck();
+  drawDecks();
 }
 const imgURL=new Map();
 async function cardImage(name){
   if(imgURL.has(name))return imgURL.get(name);
-  const u=DECK.imgs&&DECK.imgs[name];let out=null;
+  const u=IMGS[name];let out=null;
   if(u){try{const hit=await caches.match(u);if(hit){out=URL.createObjectURL(await hit.blob())}}catch(e){}if(!out&&navigator.onLine)out=u}
   if(out)imgURL.set(name,out);return out;
 }
-$("deckfile").addEventListener("click",()=>$("deckinput").click());
-$("deckinput").addEventListener("change",async e=>{const f=e.target.files[0];if(f)$("decktxt").value=await f.text()});
-$("deckload").addEventListener("click",async()=>{
-  await DATA;if(!NAMES.length){NAMES=[...new Set([...Object.keys(ARENA),...Object.keys(PRINT),...Object.keys(IA)])];KEYS=NAMES.map(norm)}
-  const {out,miss}=parseDeck($("decktxt").value);
-  if(!out.length){$("deckview").replaceChildren(el("p","nota","Não reconheci nenhuma carta. Confira se é uma carta por linha, como \"1x Sol Ring\"."));return}
-  DECK={cards:out,only:true,imgs:DECK.imgs||{}};saveDeck();$("decktxt").value="";$("deckedit").open=false;rebuildDeck();
-  if(miss.length)$("deckview").prepend(el("p","nota","Não reconheci: "+miss.join(", ")));
-});
+// ---- tela Coleção: pastas e filtros ----
+let CPATH=[];const FC={cor:[],cm:"any",custo:[],tipo:[],sub:[]};
+const FOLDER_T=["Criatura","Planeswalker","Mágica Instantânea","Feitiço","Artefato","Encantamento","Terreno","Batalha"];
+const folderOf=n=>{const t=tpOf(n).split("—")[0];return FOLDER_T.find(x=>t.includes(x))||"Outras"};
+const cnt=a=>{const q=a.reduce((s,x)=>s+x.q,0);return q===1?"1 carta":q+" cartas"};
+const valA=a=>a.reduce((s,x)=>s+valOf(x.n,x.q),0);
+const fold=(id,nome,a)=>`<li><button data-p="${escH(id)}"><svg class="ico" style="color:var(--acc);width:22px;height:22px"><use href="#i-folder"/></svg><span class="g"><b>${escH(nome)}</b><small>${cnt(a)}${valA(a)?" · "+brl(valA(a)):""}</small></span><span class="r" style="color:var(--mute)">›</span></button></li>`;
+const crow=x=>`<li><button data-n="${escH(x.n)}"><span class="g"><b>${x.q}x ${escH(ptName(x.n)||x.n)}</b><small>${escH(x.n)}</small></span><span class="r">${valOf(x.n,x.q)?brl(valOf(x.n,x.q)):""}</span></button></li>`;
+function drawCol(){
+  if(!$("colgrid"))return;
+  const tot=COLX.reduce((a,b)=>a+b.q,0),val=valA(COLX);
+  $("colinfo").innerHTML=tot?`<span class="big" style="display:flex"><b>${val?brl(val):tot+" cartas"}</b><span>${val?tot+" cartas":""}</span></span>`:"Coleção vazia. Toque em Escanear coleção e passe as cartas na frente da câmera, uma de cada vez.";
+  $("colexp").disabled=$("colclr").disabled=!tot;
+  drawFbar(FC,"cfil");
+  const f=norm($("colq").value||"");
+  const vis=COLX.filter(x=>(!f||norm(x.n).includes(f)||norm(ptName(x.n)).includes(f))&&passes(metaD(x.n),FC));
+  const g=$("colgrid");
+  if(!$("cpastas").checked){g.innerHTML=`<ul class="list">${vis.slice().sort((a,b)=>(ptName(a.n)||a.n).localeCompare(ptName(b.n)||b.n)).map(crow).join("")}</ul>`+(vis.length||!tot?"":`<p class="empty">Nenhuma carta com estes filtros.</p>`);return}
+  const R=[["Decks",vis.filter(x=>x.o==="deck")],["Precificação",vis.filter(x=>x.o==="preco")],...[...FOLDER_T,"Outras"].map(t=>[t,vis.filter(x=>x.o==="tipo"&&folderOf(x.n)===t)])];
+  if(CPATH[0]&&!R.find(r=>r[0]===CPATH[0]))CPATH=[];
+  const names=["Coleção",CPATH[0],CPATH[1]?((deckById(CPATH[1])||{}).nome||"Deck apagado"):null].filter(Boolean);
+  let here,body;
+  if(!CPATH.length){here=vis;body=`<ul class="list">${R.filter(r=>r[1].length).map(([n,a])=>fold(n,n,a)).join("")}</ul>`}
+  else if(CPATH[0]==="Decks"&&!CPATH[1]){here=R[0][1];const ids=[...new Set(here.map(x=>x.d))];body=`<ul class="list">${ids.map(id=>fold(id,(deckById(id)||{}).nome||"Deck apagado",here.filter(x=>x.d===id))).join("")}</ul>`}
+  else{const base=R.find(r=>r[0]===CPATH[0])[1];here=CPATH[1]?base.filter(x=>x.d===CPATH[1]):base;here=here.slice().sort((a,b)=>(ptName(a.n)||a.n).localeCompare(ptName(b.n)||b.n));body=`<ul class="list">${here.map(crow).join("")}</ul>`}
+  if(!tot){g.innerHTML="";return}
+  g.innerHTML=`<div class="crumb">${CPATH.length?`<button class="icon" data-up aria-label="Voltar para a pasta anterior">‹</button>`:""}<span class="pth">${names.length>1?`<span>${names.slice(0,-1).map((n,i)=>`<button class="lnk" data-dp="${i}">${escH(n)}</button>`).join(" › ")} ›</span>`:""}<b>${escH(names[names.length-1])}</b><small>${cnt(here)}${valA(here)?" · "+brl(valA(here)):""}</small></span></div>`+(here.length?body:`<p class="empty">Nenhuma carta aqui com estes filtros.</p>`);
+}
+$("colgrid").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+  if(b.hasAttribute("data-up"))CPATH.pop();else if(b.dataset.dp!==undefined)CPATH=CPATH.slice(0,+b.dataset.dp);else if(b.dataset.p!==undefined)CPATH.push(b.dataset.p);
+  else if(b.dataset.n){colCard(b.dataset.n);return}
+  drawCol();});
+function colCard(n){
+  const es=COLX.filter(x=>x.n===n),lab=x=>x.o==="deck"?"Pasta Decks · "+((deckById(x.d)||{}).nome||"deck"):x.o==="preco"?"Precificação":"Pasta "+folderOf(n);
+  ov(`<h3>${escH(ptName(n)||n)}</h3><p class="sub">${escH(n)}${valOf(n)?" · "+brl(valOf(n))+" cada":""}</p>
+   <ul class="list">${es.map((x,i)=>`<li><div class="qr"><span>${escH(lab(x))}</span><button data-i="${i}" data-d="-1" aria-label="Tirar uma">−</button><b>${x.q}</b><button data-i="${i}" data-d="1" aria-label="Somar uma">+</button></div></li>`).join("")}</ul>
+   <div class="row"><button data-a="read">Ver tradução</button><button data-a="price">Ver preço</button></div><div class="row"><button data-x>Fechar</button></div>`,async b=>{
+    if(b.dataset.i!==undefined){const x=es[+b.dataset.i];colAdd(n,+b.dataset.d,x.o,x.d);drawCol();if(colQty(n))colCard(n);else closeOv()}
+    else if(b.dataset.a==="read"){closeOv();shown=await info(n);go("cam");openRead()}else if(b.dataset.a==="price"){go("price");priceCard(n)}});
+}
+$("colq").addEventListener("input",drawCol);
+$("cpastas").addEventListener("change",drawCol);
+$("colscan").onclick=()=>startScan("col");
+$("colimp").onclick=()=>importOv(null,true);
+$("colexp").onclick=async()=>{const m={};for(const x of COLX)m[x.n]=(m[x.n]||0)+x.q;const txt=Object.entries(m).sort().map(([n,q])=>q+" "+n).join("\n");
+  try{await navigator.clipboard.writeText(txt);toast("Lista copiada")}catch(e){}const a=el("a");a.href=URL.createObjectURL(new Blob([txt],{type:"text/plain"}));a.download="minha-colecao.txt";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
+$("colclr").onclick=()=>ov(`<h3>Apagar toda a coleção?</h3><p class="sub">Isso apaga a coleção deste celular. Os decks continuam.</p><div class="row"><button data-x>Cancelar</button><button class="pri" data-ok>Apagar</button></div>`,b=>{if(b.hasAttribute("data-ok")){COLX=[];saveCol();CPATH=[];drawCol();closeOv()}});
 DATA.then(()=>{rebuildDeck();drawCol()});
 
 /* ===== etapa 1 da navegação: abas, Ler, Partida, Preço, Ajustes ===== */
@@ -762,7 +901,9 @@ function go(t){
   document.querySelectorAll(".tabs button").forEach(b=>b.dataset.go===t?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current"));
   const cam=t==="cam";
   if(!cam&&live&&!SCAN){wasLive=true;setLive(false)}else if(cam&&wasLive){wasLive=false;if(!$("read").classList.contains("on")&&!$("flip").classList.contains("on"))setLive(true)}
-  if(t==="hist")drawHist();if(t==="price")drawPrice();if(t==="col")drawCol();
+  if(t==="hist")drawHist();if(t==="price")drawPrice();
+  if(t==="col"){drawCol();Promise.all([ensureMeta(COLX.map(x=>x.n)),cotacao()]).then(()=>{if(TAB==="col")drawCol()})}
+  if(t==="decks"){drawDecks();Promise.all([ensureMeta(DECKS.flatMap(d=>d.cards.map(c=>c.n))),cotacao()]).then(()=>{if(TAB==="decks")drawDecks()})}
 }
 let wasLive=false;
 document.addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(b)go(b.dataset.go)});
@@ -848,10 +989,10 @@ $("cfs").onclick=e=>{const b=e.target.closest("[data-fs]");if(b)setFs(+b.dataset
 const CORES=[["W","Branco","brancas","#efe6c4"],["U","Azul","azuis","#3d7fc0"],["B","Preto","pretas","#4a4246"],["R","Vermelho","vermelhas","#c9533a"],["G","Verde","verdes","#3f8f5a"],["C","Incolor","incolores","#a7a8ab"]];
 const CUSTOS=["0","1","2","3","4","5","6+"];
 const TIPOS=["Criatura","Artefato","Encantamento","Mágica Instantânea","Feitiço","Terreno","Planeswalker","Batalha"];
-const F={cor:[],cm:"any",custo:[],tipo:[],sub:[]};
+const FH={cor:[],cm:"any",custo:[],tipo:[],sub:[]};
 const tipoOf=d=>{const t=(d.tp||"").split("—")[0];return TIPOS.filter(x=>t.includes(x))};
 const subOf=d=>((d.tp||"").split("—")[1]||"").trim().split(/\s+/).filter(Boolean);
-function passes(d){
+function passes(d,F){
   const cs=d.colors||[],v=d.cmc;
   if(F.cm==="all"){if(cs.length<2||!F.cor.filter(x=>x!=="C").every(x=>cs.includes(x)))return false}
   else if(F.cor.length&&!F.cor.some(x=>x==="C"?d.colors&&!cs.length:cs.includes(x)))return false;
@@ -864,27 +1005,29 @@ const lst=(a,c)=>a.length<2?a.join(""):a.slice(0,-1).join(", ")+" "+c+" "+a[a.le
 function corFrase(sel,m){const n=CORES.filter(x=>sel.has(x[0])&&x[0]!=="C").map(x=>x[2]),inc=sel.has("C");
   if(m==="all")return n.length?"Mostra só cartas que são "+lst(n,"e")+(n.length>1?" ao mesmo tempo":" e de pelo menos mais uma cor")+". Cartas de uma cor só ficam de fora.":"Mostra todas as cartas de duas cores ou mais.";
   if(!n.length&&!inc)return "Sem filtro de cor: mostra todas.";return "Mostra cartas "+lst([...n,...(inc?["incolores"]:[])],"ou")+", sozinhas ou junto com outras cores."}
-function drawFbar(){
+function drawFbar(F,id){
   const lab={cor:"Cor",custo:"Custo",tipo:"Tipo",sub:"Subtipo"},n=F.cor.length+F.custo.length+F.tipo.length+F.sub.length+(F.cm==="all"?1:0);
-  $("hfil").innerHTML=Object.entries(lab).map(([g,l])=>{const on=F[g].length||(g==="cor"&&F.cm==="all");const c=g==="cor"&&F.cm==="all"?(F.cor.length?F.cor.length+" juntas":"multicor"):F[g].length;return `<button data-g="${g}" class="${on?"act":""}">${l}${on?`<b>${c}</b>`:""}</button>`}).join("")+(n?`<button data-g="clear">Limpar</button>`:"");
+  $(id).innerHTML=Object.entries(lab).map(([g,l])=>{const on=F[g].length||(g==="cor"&&F.cm==="all");const c=g==="cor"&&F.cm==="all"?(F.cor.length?F.cor.length+" juntas":"multicor"):F[g].length;return `<button data-g="${g}" class="${on?"act":""}">${l}${on?`<b>${c}</b>`:""}</button>`}).join("")+(n?`<button data-g="clear">Limpar</button>`:"");
 }
-$("hfil").onclick=e=>{const b=e.target.closest("[data-g]");if(!b)return;const g=b.dataset.g;
-  if(g==="clear"){F.cor=[];F.custo=[];F.tipo=[];F.sub=[];F.cm="any";drawHist();return}
+function bindFbar(id,F,redraw,subs){$(id).onclick=e=>{const b=e.target.closest("[data-g]");if(!b)return;const g=b.dataset.g;
+  if(g==="clear"){F.cor=[];F.custo=[];F.tipo=[];F.sub=[];F.cm="any";redraw();return}
   const sel=new Set(F[g]);let m=F.cm;
-  const opts=g==="cor"?CORES:g==="custo"?CUSTOS.map(x=>[x,x]):g==="tipo"?TIPOS.map(x=>[x,x.replace("Mágica ","")]):[...new Set(hist.flatMap(h=>subOf(cache.get(h)||{})))].sort().map(x=>[x,x]);
+  const opts=g==="cor"?CORES:g==="custo"?CUSTOS.map(x=>[x,x]):g==="tipo"?TIPOS.map(x=>[x,x.replace("Mágica ","")]):[...new Set(subs())].sort().map(x=>[x,x]);
   const draw=()=>`<h3>${{cor:"Cor",custo:"Custo",tipo:"Tipo",sub:"Subtipo"}[g]}</h3><p class="sub">${g==="cor"?"Escolha uma ou mais cores e diga como combinar.":opts.length?"Escolha um ou mais.":"Nenhum subtipo nas cartas lidas ainda."}</p>
     <div class="ch">${opts.filter(o=>!(g==="cor"&&m==="all"&&o[0]==="C")).map(o=>`<button data-v="${escH(o[0])}" aria-pressed="${sel.has(o[0])}">${g==="cor"?`<span class="dot" style="background:${o[3]}"></span>`:""}${escH(o[1])}</button>`).join("")}</div>
     ${g==="cor"?`<div class="seg wide" style="background:#120e26"><button data-cm="any" aria-pressed="${m==="any"}">Qualquer uma</button><button data-cm="all" aria-pressed="${m==="all"}">Todas juntas (multicor)</button></div><p class="cfr">${escH(corFrase(sel,m))}</p>`:""}
     <div class="row"><button data-c>Limpar</button><button class="pri" data-ok>Aplicar</button></div>`;
   const h=bt=>{if(bt.dataset.cm){m=bt.dataset.cm;if(m==="all")sel.delete("C");ov(draw(),h)}else if(bt.dataset.v!==undefined){sel.has(bt.dataset.v)?sel.delete(bt.dataset.v):sel.add(bt.dataset.v);ov(draw(),h)}
-    else if(bt.hasAttribute("data-c")){sel.clear();m="any";ov(draw(),h)}else if(bt.hasAttribute("data-ok")){F[g]=[...sel];if(g==="cor")F.cm=m;closeOv();drawHist()}};
+    else if(bt.hasAttribute("data-c")){sel.clear();m="any";ov(draw(),h)}else if(bt.hasAttribute("data-ok")){F[g]=[...sel];if(g==="cor")F.cm=m;closeOv();redraw()}};
   ov(draw(),h);
-};
+}}
+bindFbar("hfil",FH,()=>drawHist(),()=>hist.flatMap(h=>subOf(cache.get(h)||{})));
+bindFbar("cfil",FC,()=>drawCol(),()=>COLX.flatMap(x=>subOf(metaD(x.n))));
 const manaH=s=>escH(s||"").replace(/\{([^}]+)\}/g,(_,x)=>`<span class="m ${x.replace(/[^A-Z]/g,"").slice(0,1)}">${escH(x)}</span>`);
 async function drawHist(){
   $("hbd").textContent=hist.length||"";if(TAB!=="hist")return;
-  drawFbar();const ds=await Promise.all(hist.map(h=>info(h)));
-  const vis=ds.filter(passes);
+  drawFbar(FH,"hfil");const ds=await Promise.all(hist.map(h=>info(h)));
+  const vis=ds.filter(d=>passes(d,FH));
   $("hsub").textContent=!hist.length?"Nenhuma carta lida ainda. As cartas que a câmera ler aparecem aqui.":vis.length===hist.length?`${hist.length} ${hist.length===1?"carta lida":"cartas lidas"} · toque para abrir`:`${vis.length} de ${hist.length} cartas com estes filtros`;
   $("hlist").innerHTML=vis.map(d=>`<li><button data-n="${escH(d.en)}"><span class="g"><b>${escH(d.src==="nao"?d.en:d.pt)}</b><small>${escH(d.src==="nao"?(d.te||""):d.tp)}</small></span><span class="ms">${manaH(d.mana)}</span></button></li>`).join("")||(hist.length?`<li class="empty">Nenhuma carta com estes filtros.</li>`:"");
 }
@@ -911,31 +1054,30 @@ async function priceCard(n){
   const lm="https://www.ligamagic.com.br/?view=cards/card&card="+encodeURIComponent(n);
   $("pcard").innerHTML=`<div class="pc"><b style="font:700 20px Sora,sans-serif">${escH(ptName(n)||n)}</b><div class="deckinfo" style="margin:0">${escH(n)}${d.set?" · "+escH(d.set):""}</div>
    ${u?`<div style="margin-top:8px">${c?`<span class="v">${brl(u*c.v)}</span> `:""}<span class="us">US$ ${u.toFixed(2)}${foil?" (foil)":""}</span></div>`:`<p class="deckinfo">${d.pr?"Sem preço em dólar para esta carta.":"O preço precisa de internet."}</p>`}
-   <div class="row"><a class="lk" href="${lm}" target="_blank" rel="noopener">Ver na LigaMagic ↗</a><button class="pri" id="padd">${COL[n]?"Somar mais uma":"Pôr na coleção"}</button></div>
-   <p class="deckinfo">${u?"Convertido do preço TCGplayer (Scryfall)"+(c?", dólar a R$ "+c.v.toFixed(2).replace(".",",")+" em "+new Date(c.t).toLocaleDateString("pt-BR"):"")+". Na LigaMagic o valor em reais pode ser outro.":""}${COL[n]?" Você tem "+COL[n]+" na coleção.":""}</p></div>`;
-  $("padd").onclick=()=>{COL[n]=(COL[n]||0)+1;saveCol();drawCol();toast("Na coleção");priceCard(n)};
+   <div class="row"><a class="lk" href="${lm}" target="_blank" rel="noopener">Ver na LigaMagic ↗</a><button class="pri" id="padd">${colQty(n)?"Somar mais uma":"Pôr na coleção"}</button></div>
+   <p class="deckinfo">${u?"Convertido do preço TCGplayer (Scryfall)"+(c?", dólar a R$ "+c.v.toFixed(2).replace(".",",")+" em "+new Date(c.t).toLocaleDateString("pt-BR"):"")+". Na LigaMagic o valor em reais pode ser outro.":""}${colQty(n)?" Você tem "+colQty(n)+" na coleção.":""}</p></div>`;
+  $("padd").onclick=()=>{colAdd(n,1,"preco");drawCol();toast("Na coleção, pasta Precificação");priceCard(n)};
   drawRecent();
 }
 function drawRecent(){$("prec").innerHTML=PREC.map(n=>`<li><button data-n="${escH(n)}"><span class="g"><b>${escH(ptName(n)||n)}</b><small>${escH(n)}</small></span></button></li>`).join("")||`<li class="empty">Nenhuma ainda.</li>`}
 bindSearch($("pq"),$("psug"),priceCard);
+$("pscan").onclick=()=>ov(`<h3>Escanear para ver preço</h3><p class="sub">Cada carta lida mostra o valor em R$ e soma o total. Quer guardar essas cartas na coleção?</p>
+  <div class="ch" style="flex-direction:column"><button class="opt" data-m="1"><b>Sim, guardar na coleção</b><small>Ficam na pasta Precificação</small></button><button class="opt" data-m="0"><b>Não, só ver o preço</b><small>Nada muda na coleção</small></button></div><div class="row"><button data-x>Cancelar</button></div>`,
+  b=>{if(b.dataset.m){closeOv();cotacao();startScan("price",{col:b.dataset.m==="1"})}});
 $("prec").onclick=e=>{const b=e.target.closest("[data-n]");if(b){priceCard(b.dataset.n);$("t-price").querySelector(".body").scrollTop=0}};
 $("ptop").onclick=$("prec").onclick;
-let TOP={t:0,list:[]};try{TOP=JSON.parse(localStorage.getItem("precos_colecao")||'{"t":0,"list":[]}')}catch(e){}
 async function drawPrice(){
-  drawRecent();const ns=Object.keys(COL);
-  if(!ns.length){$("ptop").innerHTML=`<li class="empty">Sua coleção está vazia.</li>`;return}
-  const c=await cotacao();const key=ns.slice().sort().join("|");
-  if(TOP.key!==key||Date.now()-TOP.t>12*36e5){
-    $("pinfo").textContent="Atualizando os preços da coleção…";const P={};
-    try{for(let i=0;i<ns.length;i+=70){const r=await fetch("https://api.scryfall.com/cards/collection",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({identifiers:ns.slice(i,i+70).map(name=>({name}))})});const j=await r.json();for(const x of j.data||[])P[x.name.split(" // ")[0]]=usdv(x.prices);await new Promise(r=>setTimeout(r,120))}
-      TOP={t:Date.now(),key,list:Object.entries(P).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]).slice(0,10)};try{localStorage.setItem("precos_colecao",JSON.stringify(TOP))}catch(e){}}catch(e){}
-  }
-  const tot=TOP.list.reduce((s,[n,u])=>s+u*(COL[n]||0),0);
-  $("pinfo").textContent=TOP.t?"Preços de "+new Date(TOP.t).toLocaleDateString("pt-BR")+". Lista das 10 mais caras.":"Os preços da coleção precisam de internet.";
-  $("ptop").innerHTML=TOP.list.map(([n,u])=>`<li><button data-n="${escH(n)}"><span class="g"><b>${escH(ptName(n)||n)}</b><small>${COL[n]||0}x · ${escH(n)}</small></span><span class="r">${c?brl(u*c.v):"US$ "+u.toFixed(2)}</span></button></li>`).join("")||`<li class="empty">Sem preços ainda.</li>`;
+  drawRecent();const ns=[...new Set(COLX.map(x=>x.n))];
+  if(!ns.length){$("ptop").innerHTML=`<li class="empty">Sua coleção está vazia.</li>`;$("pinfo").textContent="";return}
+  $("pinfo").textContent="Atualizando os preços da coleção…";
+  await Promise.all([ensureMeta(ns),cotacao()]);
+  const top=ns.filter(n=>META[n]&&META[n].u).sort((a,b)=>META[b].u-META[a].u).slice(0,10);
+  const ts=Math.min(...ns.map(n=>(META[n]||{}).t||Date.now()));
+  $("pinfo").textContent=top.length?"Preços de "+new Date(ts).toLocaleDateString("pt-BR")+". As 10 mais caras.":"Os preços da coleção precisam de internet.";
+  $("ptop").innerHTML=top.map(n=>`<li><button data-n="${escH(n)}"><span class="g"><b>${escH(ptName(n)||n)}</b><small>${colQty(n)}x · ${escH(n)}</small></span><span class="r">${USD?brl(META[n].u*USD.v):"US$ "+META[n].u.toFixed(2)}</span></button></li>`).join("")||`<li class="empty">Sem preços ainda.</li>`;
 }
 
-setMode(mode);if(!DECK.cards.length)$("deckedit").open=true;
+setMode(mode);
 window.LEITOR={ART,artStart,showCard,go}; // usado nos testes automáticos
 }
 </script>

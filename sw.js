@@ -1,5 +1,5 @@
 // Guarda o app e o banco de cartas no celular para funcionar sem internet.
-const CACHE = "leitor-mtg-v10";
+const CACHE = "leitor-mtg-v11";
 self.addEventListener("install", e => { self.skipWaiting(); });
 self.addEventListener("activate", e => {
   e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
