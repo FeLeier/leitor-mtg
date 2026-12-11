@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TraduMana: layouts para aprovar</title>
+<meta name="claude:search" content="Página de aprovação visual do app TraduMana, que lê cartas de Magic pela câmera e mostra a tradução em português. Mostra três direções de layout em modo escuro, com o logo roxo e ciano, aplicadas às telas de abertura, leitura, partida, preço e coleção, lado a lado em celulares. Parecido com uma prancha de propostas de interface de aplicativo.">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0c0a1a;--ink:#f3f1ff;--mute:#a9a1c9;--line:#2a2448;--g:linear-gradient(100deg,#a78bfa,#60a5fa 55%,#22d3ee)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:radial-gradient(70% 50% at 50% 0%,#241a4a,transparent 70%),var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:2px solid #22d3ee;outline-offset:2px}
+.top{max-width:1240px;margin:0 auto;padding:40px 16px 8px;display:grid;gap:10px;justify-items:center;text-align:center}
+.brand{display:flex;align-items:center;gap:14px}
+.brand svg{width:52px;height:auto}
+.wm{font:700 clamp(34px,6vw,50px)/1 Sora,sans-serif;letter-spacing:-.02em}
+.wm span{background:var(--g);-webkit-background-clip:text;background-clip:text;color:transparent}
+.slog{font:400 17px Sora,sans-serif;color:#cfc8ee;letter-spacing:.06em}
+.lead{max-width:62ch;color:var(--mute);margin:6px 0 0}
+.pick{max-width:1240px;margin:22px auto 0;padding:0 16px;display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.pick button{text-align:left;background:#15112b;border:1px solid var(--line);border-radius:18px;padding:14px 16px;min-height:44px;display:grid;gap:4px}
+.pick button b{font:600 18px Sora,sans-serif}
+.pick button span{color:var(--mute);font-size:14px}
+.pick button[aria-pressed=true]{border-color:transparent;background:linear-gradient(#15112b,#15112b) padding-box,var(--g) border-box;border:2px solid transparent}
+.row{max-width:1600px;margin:24px auto 0;padding:0 16px 10px;display:flex;gap:18px;overflow-x:auto;scroll-snap-type:x mandatory}
+.cell{flex:none;scroll-snap-align:center;display:grid;gap:8px;justify-items:center}
+.cell>p{margin:0;color:var(--mute);font-size:14px}
+.nav{display:flex;gap:8px;justify-content:center;margin-top:6px}
+.nav button{min-height:44px;min-width:44px;border-radius:12px;border:1px solid var(--line);background:#15112b}
+.notes{max-width:1000px;margin:34px auto 60px;padding:0 16px}
+.notes h2{font:700 clamp(24px,3vw,32px)/1.1 Sora,sans-serif;margin:0 0 12px}
+.cmp{display:grid;gap:0}
+.cmp div{display:grid;grid-template-columns:140px repeat(3,minmax(0,1fr));gap:12px;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}
+.cmp div:first-child{color:var(--mute);font-weight:600}
+@media(max-width:640px){.cmp div{grid-template-columns:1fr}.cmp div:first-child{display:none}.cmp div>span:first-child{font-weight:600;color:#cfc8ee}.cmp div>span:not(:first-child)::before{content:attr(data-l)": ";color:var(--mute)}}
+.small{font-size:13px;color:var(--mute)}
+
+/* ===== celular ===== */
+.ph{--fs:14px;width:320px;height:660px;border-radius:34px;padding:8px;background:#05040b;box-shadow:0 30px 60px #0009,inset 0 0 0 1px #ffffff14}
+.sc{position:relative;height:100%;border-radius:27px;overflow:hidden;background:var(--d-bg);color:var(--d-ink);font:var(--fs)/1.45 Inter,sans-serif;display:flex;flex-direction:column}
+.sc h3{font:700 21px/1.1 Sora,sans-serif;margin:0}
+.bar{height:22px;display:flex;justify-content:space-between;padding:6px 18px 0;font:600 11px Inter;color:var(--d-ink);opacity:.8}
+.hd{display:flex;align-items:center;gap:8px;padding:10px 14px 6px}
+.ib{width:32px;height:32px;flex:none;border-radius:11px;display:grid;place-items:center;background:var(--d-p2);border:1px solid var(--d-line)}
+.ib svg{width:17px;height:17px}
+svg.i{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.bd{padding:2px 14px 10px;flex:1;overflow:hidden;display:flex;flex-direction:column;gap:9px}.bd>*{flex:none}
+.tabs{display:grid;grid-template-columns:repeat(5,1fr);height:56px;border-top:1px solid var(--d-line);background:var(--d-tab)}
+.tabs span{display:grid;place-items:center;align-content:center;gap:2px;font-size:10px;color:var(--d-mute);position:relative}
+.tabs span svg{width:19px;height:19px}
+.tabs .on{color:var(--d-ink)}
+.tabs .on svg{color:var(--d-acc)}
+.tabs .on::before{content:"";position:absolute;top:-1px;left:28%;right:28%;height:3px;border-radius:0 0 4px 4px;background:var(--d-ind)}
+.pri svg{width:17px;height:17px}.pri{border:0;border-radius:var(--d-r);min-height:40px;background:var(--d-pri);color:var(--d-pri-ink);font:600 14px Inter;box-shadow:var(--d-glow);display:flex;align-items:center;justify-content:center;gap:6px}
+.sec{border:1px solid var(--d-line);border-radius:var(--d-r);min-height:36px;background:var(--d-p2);font:500 12.5px Inter;display:flex;align-items:center;justify-content:center;gap:5px;padding:0 6px;white-space:nowrap}
+.sec svg{width:14px;height:14px}
+.card{background:var(--d-p);border:1px solid var(--d-line);border-radius:var(--d-r);backdrop-filter:var(--d-blur);-webkit-backdrop-filter:var(--d-blur)}
+.mute{color:var(--d-mute)}
+.gt{background:var(--g);-webkit-background-clip:text;background-clip:text;color:transparent}
+.chip{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:600;border-radius:99px;padding:2px 8px}
+.chip::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.ar{background:#60a5fa22;color:#93c5fd}.im{background:#34d39922;color:#6ee7b7}
+.m{display:inline-grid;place-items:center;width:15px;height:15px;border-radius:50%;font:700 9px Inter;color:#111;vertical-align:-2px;margin-left:2px}
+.mG{background:#82c897}.mR{background:#ef8f6e}.mU{background:#86bbe8}.mB{background:#b3a6a6}.mN{background:#cfc8bb}
+.th{width:26px;height:36px;border-radius:4px;flex:none}
+.li{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--d-line)}
+.li b{display:block;font-weight:600;font-size:13.5px}.li small{color:var(--d-mute);font-size:11.5px}
+.li .g{flex:1}.r{font-weight:600;font-size:13px;text-align:right}
+.up{color:#4ade80}.dn{color:#f87171}
+.fl{display:flex;gap:6px;overflow:hidden}
+.fl span{flex:none;border:1px solid var(--d-line);border-radius:99px;padding:4px 10px;font-size:12px;background:var(--d-p2)}
+.fl .act{border-color:var(--d-acc);color:var(--d-acc)}
+/* câmera */
+.cam{position:absolute;inset:0;background:radial-gradient(90% 60% at 50% 35%,#2c3b34,#121d19 60%,#080c0a)}
+.mtg{position:absolute;left:50%;top:45%;width:44%;aspect-ratio:63/88;transform:translate(-50%,-50%);border-radius:8px;padding:5px;background:linear-gradient(160deg,#3f8f5a,#1d4f31);box-shadow:0 14px 24px #0009}
+.mtg i{display:block;border-radius:3px;background:#f2ead8;height:9%}.mtg i+i{height:44%;margin-top:4px;background:linear-gradient(135deg,#ffffff30,#0005)}.mtg i+i+i{height:7%;background:#f2ead8cc}.mtg i+i+i+i{height:28%;background:#f2ead8bb}
+.fr{position:absolute;left:50%;top:45%;width:54%;aspect-ratio:63/88;transform:translate(-50%,-50%)}
+.fr i{position:absolute;width:22px;height:22px;border:3px solid var(--d-frame)}
+.fr i:nth-child(1){left:0;top:0;border-right:0;border-bottom:0;border-radius:10px 0 0}.fr i:nth-child(2){right:0;top:0;border-left:0;border-bottom:0;border-radius:0 10px 0 0}
+.fr i:nth-child(3){left:0;bottom:0;border-right:0;border-top:0;border-radius:0 0 0 10px}.fr i:nth-child(4){right:0;bottom:0;border-left:0;border-top:0;border-radius:0 0 10px}
+.over{position:relative;display:flex;flex-direction:column;height:100%}
+.pill{align-self:center;background:#000b;border-radius:99px;padding:4px 12px;font-size:12px;font-weight:600;color:var(--d-frame-t)}
+.flt{display:flex;justify-content:space-between;padding:0 12px;margin-top:auto;margin-bottom:8px}
+.flt span{background:#000b;border:1px solid #ffffff22;border-radius:99px;padding:6px 11px;font-size:12px;display:flex;gap:5px;align-items:center}
+.flt svg{width:14px;height:14px}
+.sheet{background:var(--d-sheet);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--d-line);border-radius:22px 22px 0 0;padding:6px 14px 12px}
+.hdl{width:38px;height:4px;border-radius:9px;background:#ffffff40;margin:0 auto 8px}
+.pt{font:700 20px/1.15 Sora,sans-serif;margin:5px 0 0}
+.qa{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.qa .sec{flex-direction:column;gap:3px;min-height:52px;padding:6px 10px;font-size:12px}.qa .sec svg{width:17px;height:17px}
+/* logo */
+.mk{width:26px;height:auto}
+.mini{font:700 15px Sora,sans-serif;white-space:nowrap;letter-spacing:-.01em;margin-right:auto;display:flex;align-items:center;gap:7px}
+.mini svg{width:20px}.mini span{background:var(--g);-webkit-background-clip:text;background-clip:text;color:transparent}
+/* abertura */
+.splash{flex:1;display:grid;place-items:center;text-align:center;padding:24px;background:var(--d-splash)}
+.splash .wm{font-size:34px}
+.prog{height:6px;border-radius:9px;background:#ffffff1a;overflow:hidden;margin:8px 0 4px}.prog i{display:block;height:100%;width:66%;background:var(--g)}
+
+/* ===== três direções ===== */
+.dA{--d-bg:#0e0b1f;--d-p:#181332;--d-p2:#211a42;--d-line:#2f2756;--d-ink:#f3f1ff;--d-mute:#a9a1c9;--d-acc:#a78bfa;--d-ind:var(--g);--d-pri:var(--g);--d-pri-ink:#fff;--d-r:14px;--d-glow:none;--d-tab:#0b0919;--d-sheet:#151030ee;--d-frame:#a78bfa;--d-frame-t:#c4b5fd;--d-blur:none;--d-splash:radial-gradient(80% 50% at 50% 45%,#2a1d5c,#0e0b1f)}
+.dB{--d-bg:#0f1115;--d-p:#16191e;--d-p2:#1d2127;--d-line:#2a2f37;--d-ink:#f1f3f5;--d-mute:#9aa1ab;--d-acc:#22d3ee;--d-ind:#22d3ee;--d-pri:#8b7bff;--d-pri-ink:#fff;--d-r:10px;--d-glow:none;--d-tab:#0b0d10;--d-sheet:#14171cf2;--d-frame:#22d3ee;--d-frame-t:#67e8f9;--d-blur:none;--d-splash:#0f1115}
+.dC{--d-bg:radial-gradient(120% 60% at 50% -10%,#3a2580,#160f33 55%,#0c0a1a);--d-p:#ffffff0d;--d-p2:#ffffff12;--d-line:#a78bfa38;--d-ink:#f6f4ff;--d-mute:#bdb4e6;--d-acc:#67e8f9;--d-ind:var(--g);--d-pri:var(--g);--d-pri-ink:#fff;--d-r:20px;--d-glow:0 6px 22px #7c5cff66;--d-tab:#120d2acc;--d-sheet:#1c1440cc;--d-frame:#67e8f9;--d-frame-t:#a5f3fc;--d-blur:blur(10px);--d-splash:radial-gradient(70% 45% at 50% 42%,#4c2fa8,#160f33 70%)}
+.dC .card{background:linear-gradient(160deg,#ffffff1a,#ffffff05);box-shadow:inset 0 1px 0 #ffffff1f}
+.dC .tabs .on svg{filter:drop-shadow(0 0 6px #67e8f9)}
+.dC .sheet{box-shadow:0 -10px 30px #7c5cff33}
+.dC .gt{filter:drop-shadow(0 0 12px #7c5cff66)}
+.dB .sheet{border-radius:16px 16px 0 0}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<svg style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true">
+<defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8b5cf6"/><stop offset=".55" stop-color="#6d5dfc"/><stop offset="1" stop-color="#22d3ee"/></linearGradient></defs>
+<symbol id="logo" viewBox="0 0 120 180"><path d="M12 0h96a12 12 0 0 1 12 12v134a12 12 0 0 1-12 12H44l-28 20v-20h-4A12 12 0 0 1 0 146V12A12 12 0 0 1 12 0z" fill="url(#lg)"/><path d="M60 30c3 24 9 30 33 33-24 3-30 9-33 33-3-24-9-30-33-33 24-3 30-9 33-33z" fill="#0e0b1f"/><path d="M96 14c1 8 3 10 11 11-8 1-10 3-11 11-1-8-3-10-11-11 8-1 10-3 11-11z" fill="#0e0b1f"/><rect x="18" y="118" width="84" height="10" rx="5" fill="#0e0b1f"/><rect x="18" y="136" width="58" height="10" rx="5" fill="#0e0b1f"/></symbol>
+<symbol id="cam" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></symbol>
+<symbol id="hist" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.5-5.8M4 4v4h4"/><path d="M12 8v4l3 2"/></symbol>
+<symbol id="deck" viewBox="0 0 24 24"><rect x="6" y="3" width="12" height="17" rx="2"/><path d="M3 7v12a2 2 0 0 0 2 2h9"/></symbol>
+<symbol id="tag" viewBox="0 0 24 24"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.5"/></symbol>
+<symbol id="box" viewBox="0 0 24 24"><path d="M3 7l9-4 9 4-9 4zM3 7v10l9 4 9-4V7M12 11v10"/></symbol>
+<symbol id="help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17.5v.01"/></symbol>
+<symbol id="torch" viewBox="0 0 24 24"><path d="M8 3h8l-1 6H9zM9 9l1 12h4l1-12M12 13v3"/></symbol>
+<symbol id="gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></symbol>
+<symbol id="search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l5 5"/></symbol>
+<symbol id="pause" viewBox="0 0 24 24"><path d="M9 6v12M15 6v12"/></symbol>
+<symbol id="swap" viewBox="0 0 24 24"><path d="M7 7h12l-3-3M17 17H5l3 3"/></symbol>
+<symbol id="flip" viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="15" rx="2"/><path d="M3 17a9 5 0 0 0 16 2M19 15v4h-4"/></symbol>
+<symbol id="read" viewBox="0 0 24 24"><path d="M4 5h6a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H4zM20 5h-6a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h6z"/></symbol>
+<symbol id="scan" viewBox="0 0 24 24"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M7 12h10"/></symbol>
+<symbol id="folder" viewBox="0 0 24 24"><path d="M3 6a1 1 0 0 1 1-1h5l2 2h9a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/></symbol>
+<symbol id="r" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
+<symbol id="down" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
+</svg>
+
+<header class="top">
+  <div class="brand"><svg aria-hidden="true"><use href="#logo"/></svg><div class="wm">Tradu<span>Mana</span></div></div>
+  <div class="slog">A magia fala a sua língua</div>
+  <p class="lead">Três jeitos de vestir o app com a sua marca. As telas e os botões são os mesmos que você aprovou; muda o fundo, os painéis, onde o gradiente aparece e o arredondamento. Escolha uma e eu aplico no protótipo clicável.</p>
+</header>
+
+<div class="pick" id="pick" role="group" aria-label="Direção visual">
+  <button data-d="A" aria-pressed="true"><b>A · Noite roxa</b><span>Fiel ao logo: fundo roxo quase preto e gradiente nos botões principais.</span></button>
+  <button data-d="B" aria-pressed="false"><b>B · Grafite e ciano</b><span>Mais sóbrio para jogar: fundo neutro, roxo e ciano só nos detalhes.</span></button>
+  <button data-d="C" aria-pressed="false"><b>C · Vidro mágico</b><span>Brilho roxo como no logo, painéis de vidro e botões com luz.</span></button>
+</div>
+
+<div class="row" id="row"></div>
+<div class="nav"><button id="prev" aria-label="Tela anterior">‹</button><button id="next" aria-label="Próxima tela">›</button></div>
+
+<section class="notes">
+  <h2>O que muda entre as três</h2>
+  <div class="cmp" id="cmp"></div>
+  <p class="small">Títulos e nome das cartas em Sora, como no logo. O texto das cartas e das regras fica em Inter, que é mais fácil de ler em letra pequena na mesa; se preferir tudo em Sora, dá para trocar. Cartas, preços e variações são exemplos.</p>
+</section>
+
+<script>
+{
+const ic=(n,c)=>`<svg class="i${c?" "+c:""}"><use href="#${n}"/></svg>`;
+const tabs=a=>`<nav class="tabs">${[["cam","Ler"],["hist","Partida"],["deck","Decks"],["tag","Preço"],["box","Coleção"]].map(([i,l],k)=>`<span class="${k===a?"on":""}">${ic(i)}${l}</span>`).join('')}</nav>`;
+const bar=`<div class="bar"><span>20:14</span><span>5G 82%</span></div>`;
+const mini=`<div class="mini"><svg class="mk"><use href="#logo"/></svg><b style="font-weight:700">Tradu<span>Mana</span></b></div>`;
+const th=(a,b)=>`<span class="th" style="background:linear-gradient(160deg,${a},${b})"></span>`;
+const G=["#3f8f5a","#1d4f31"],R=["#c9533a","#7a2416"],U=["#3d7fc0","#1d4874"],B=["#4a4246","#1c181a"],M=["#c9a64a","#6e5720"];
+const S=[
+["Abertura",()=>`<div class="sc">${bar}<div class="splash"><div>
+  <svg style="width:74px;height:auto"><use href="#logo"/></svg>
+  <div class="wm" style="margin-top:16px">Tradu<span>Mana</span></div>
+  <p class="mute" style="font-family:Sora;margin:6px 0 26px;letter-spacing:.04em">A magia fala a sua língua</p>
+  <div class="card" style="padding:12px;text-align:left"><b style="font-size:13px">Preparando o leitor</b><div class="prog"><i></i></div><small class="mute">12 de 18 MB · só na primeira vez</small></div>
+  <button class="pri" style="width:100%;margin-top:14px">${ic("cam")}Começar a ler</button></div></div></div>`],
+["Ler",()=>`<div class="sc"><div class="cam"><div class="mtg"><i></i><i></i><i></i><i></i></div><div class="fr"><i></i><i></i><i></i><i></i></div></div>
+  <div class="over">${bar}<div class="hd">${mini}<span class="ib">${ic("help")}</span><span class="ib">${ic("torch")}</span><span class="ib">${ic("gear")}</span></div>
+  <span class="pill">Carta encontrada</span>
+  <div class="flt"><span>${ic("search")}Digitar nome</span><span>${ic("pause")}Pausar</span></div>
+  <div class="sheet"><div class="hdl"></div><span class="chip im">Oficial · impressa em PT</span>
+   <div class="pt">Elfos de Llanowar</div><div class="mute" style="font-size:12.5px">Llanowar Elves</div>
+   <div class="qa"><span class="sec">${ic("swap")}Não é essa</span><span class="sec">${ic("flip")}Virar</span><span class="sec">${ic("read")}Leitura</span></div></div>
+  ${tabs(0)}</div></div>`],
+["Partida",()=>`<div class="sc">${bar}<div class="hd"><h3 style="margin-right:auto">Partida de hoje</h3><span class="ib">${ic("gear")}</span></div>
+  <div class="bd"><div class="fl"><span class="act">Cor · 2 juntas</span><span>Custo</span><span>Tipo</span><span>Subtipo</span></div>
+  <small class="mute">6 cartas lidas · toque para abrir</small>
+  <div>${[[G,"Elfos de Llanowar","Criatura — Elfo Druida",'<span class="m mG">G</span>'],[B,"Adivinha do Crepúsculo","Criatura — Elfo Clérigo",'<span class="m mN">2</span><span class="m mB">B</span>'],[R,"Punk-Aranha","Criatura Lendária — Aranha",'<span class="m mN">1</span><span class="m mR">R</span>'],[M,"Golbez, Colecionador...","Criatura Lendária — Humano",'<span class="m mU">U</span><span class="m mB">B</span>'],[U,"Contramágica","Mágica Instantânea",'<span class="m mU">U</span><span class="m mU">U</span>'],[R,"Raio","Mágica Instantânea",'<span class="m mR">R</span>']].map(([c,n,t,m])=>`<div class="li">${th(...c)}<span class="g"><b>${n}</b><small>${t}</small></span><span>${m}</span></div>`).join('')}</div>
+  <button class="sec" style="min-height:40px">Nova partida</button></div>${tabs(1)}</div>`],
+["Preço",()=>`<div class="sc">${bar}<div class="hd"><h3 style="margin-right:auto">Preço</h3><span class="ib">${ic("gear")}</span></div>
+  <div class="bd"><div class="card" style="display:flex;gap:8px;align-items:center;padding:9px 12px;color:var(--d-mute)">${ic("search")}<span style="font-size:13px">Buscar preço de uma carta</span></div>
+  <button class="pri">${ic("scan")}Escanear para ver preço</button>
+  <b style="font:600 14px Sora;margin-top:4px">Subiu ou desceu na semana</b>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+   <div class="card" style="padding:10px"><b style="font-size:13px">Punk-Aranha</b><br><small class="mute">R$ 25,00</small><div class="up" style="font:700 20px Sora">+38%</div></div>
+   <div class="card" style="padding:10px"><b style="font-size:13px">Síndrome do Imp...</b><br><small class="mute">R$ 18,00</small><div class="dn" style="font:700 20px Sora">−24%</div></div></div>
+  <b style="font:600 14px Sora;margin-top:4px">Mais caras da sua coleção</b>
+  <div>${[[R,"Punk-Aranha","SPM","R$ 25,00"],[U,"Síndrome do Impostor","SPM","R$ 18,00"],[R,"Raio","STA","R$ 12,00"]].map(([c,n,s,p])=>`<div class="li">${th(...c)}<span class="g"><b>${n}</b><small>${s}</small></span><span class="r">${p}</span></div>`).join('')}</div></div>${tabs(3)}</div>`],
+["Coleção",()=>`<div class="sc">${bar}<div class="hd"><h3 style="margin-right:auto">Minha coleção</h3><span class="ib">${ic("gear")}</span></div>
+  <div class="bd"><div><span class="gt" style="font:700 30px Sora">R$ 191,50</span> <small class="mute">20 cartas</small></div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><button class="pri">Escanear</button><button class="sec" style="min-height:40px">Importar lista</button></div>
+  <div class="fl"><span>Cor</span><span>Custo</span><span>Tipo</span><span>Subtipo</span></div>
+  ${[["Decks","8 cartas · R$ 81,00"],["Precificação","2 cartas · R$ 24,50"],["Criatura","2 cartas · R$ 2,40"],["Artefato","1 carta · R$ 8,00"],["Instantânea","7 cartas · R$ 75,60"]].map(([n,s])=>`<div class="card" style="display:flex;gap:10px;align-items:center;padding:9px 12px"><span style="color:var(--d-acc)">${ic("folder")}</span><span style="flex:1"><b style="display:block;font-size:13.5px">${n}</b><small class="mute">${s}</small></span>${ic("r")}</div>`).join('').replace(/<svg class="i"><use href="#folder"\/><\/svg>/g,'<svg class="i" style="width:20px;height:20px"><use href="#folder"/></svg>').replace(/<svg class="i"><use href="#r"\/><\/svg>/g,'<svg class="i" style="width:16px;height:16px;opacity:.6"><use href="#r"/></svg>')}
+  </div>${tabs(4)}</div>`]
+];
+let d="A";
+function draw(){$row.innerHTML=S.map(([n,f])=>`<div class="cell"><div class="ph d${d}">${f()}</div><p>${n}</p></div>`).join('')}
+const $row=document.getElementById("row");
+document.getElementById("pick").onclick=e=>{const b=e.target.closest("[data-d]");if(!b)return;d=b.dataset.d;[...b.parentNode.children].forEach(x=>x.setAttribute("aria-pressed",x===b));draw()};
+const step=n=>$row.scrollBy({left:n*338,behavior:"smooth"});
+document.getElementById("prev").onclick=()=>step(-1);document.getElementById("next").onclick=()=>step(1);
+document.addEventListener("keydown",e=>{if(e.key==="ArrowLeft")step(-1);if(e.key==="ArrowRight")step(1)});
+const CMP=[["","A · Noite roxa","B · Grafite e ciano","C · Vidro mágico"],
+["Fundo","Roxo quase preto, igual ao do logo","Grafite neutro, sem tom roxo","Roxo com brilho no topo, como o logo"],
+["Gradiente","Botões principais, aba ativa e valores","Só no logo e no valor da coleção","Botões, aba ativa, valores e moldura"],
+["Painéis","Roxo escuro sólido","Cinza sólido, cantos menores","Vidro translúcido, cantos bem redondos"],
+["Na partida","Bom contraste, combina com a marca","O que menos cansa a vista e mais destaca a carta","O mais vistoso; pesa um pouco mais em celular simples"]];
+document.getElementById("cmp").innerHTML=CMP.map(r=>`<div>${r.map((c,i)=>`<span data-l="${["","A","B","C"][i]}">${c}</span>`).join('')}</div>`).join('');
+draw();
+}
+</script>
+</body>
+</html>
