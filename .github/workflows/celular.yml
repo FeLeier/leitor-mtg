@@ -1,0 +1,123 @@
+name: Apps de celular (APK Android e IPA iPhone)
+# Gera o APK (Android) e o IPA (iPhone, sem assinatura) e publica os dois em
+# https://github.com/FeLeier/leitor-mtg/releases/latest
+# Os apps abrem o site feleier.github.io/leitor-mtg, então mudanças no app web
+# chegam sozinhas; só é preciso recompilar quando muda algo em app-celular/.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, "claude/**"]
+    paths: ["app-celular/**", ".github/workflows/celular.yml"]
+permissions:
+  contents: write
+concurrency: celular
+env:
+  VERSAO_CODIGO: ${{ github.run_number }}
+  VERSAO_NOME: "0.1.${{ github.run_number }}"
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    defaults:
+      run:
+        working-directory: app-celular
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: "24", cache: npm, cache-dependency-path: app-celular/package-lock.json }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: "21", cache: gradle }
+      - run: npm ci
+      - run: npx cap sync android
+      - name: Chave de assinatura própria (se existir nos segredos)
+        env:
+          CHAVE_BASE64: ${{ secrets.CHAVE_BASE64 }}
+        run: |
+          if [ -n "$CHAVE_BASE64" ]; then
+            echo "$CHAVE_BASE64" | base64 -d > "$RUNNER_TEMP/chave.jks"
+            echo "CHAVE_ARQUIVO=$RUNNER_TEMP/chave.jks" >> "$GITHUB_ENV"
+            echo "Usando a chave própria."
+          else
+            echo "Usando a chave de testes do repositório."
+          fi
+      - name: Compila APK (instalar) e AAB (Play Store)
+        working-directory: app-celular/android
+        env:
+          CHAVE_SENHA: ${{ secrets.CHAVE_SENHA }}
+          CHAVE_APELIDO: ${{ secrets.CHAVE_APELIDO }}
+          CHAVE_SENHA_ITEM: ${{ secrets.CHAVE_SENHA_ITEM }}
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon assembleRelease bundleRelease
+          mkdir -p ../saida
+          cp app/build/outputs/apk/release/app-release.apk ../saida/TraduMana.apk
+          cp app/build/outputs/bundle/release/app-release.aab ../saida/TraduMana-playstore.aab
+          ls -la ../saida
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android
+          path: app-celular/saida/
+
+  ipa:
+    runs-on: macos-latest
+    timeout-minutes: 40
+    defaults:
+      run:
+        working-directory: app-celular
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: "24", cache: npm, cache-dependency-path: app-celular/package-lock.json }
+      - run: npm ci
+      - run: npx cap sync ios
+      - name: Compila o IPA sem assinatura (para instalar com Sideloadly ou AltStore)
+        working-directory: app-celular/ios/App
+        run: |
+          xcodebuild -version
+          xcodebuild -project App.xcodeproj -scheme App -configuration Release \
+            -sdk iphoneos -destination "generic/platform=iOS" -derivedDataPath build \
+            MARKETING_VERSION="$VERSAO_NOME" CURRENT_PROJECT_VERSION="$VERSAO_CODIGO" \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            build | tail -40
+          APP=build/Build/Products/Release-iphoneos/App.app
+          test -d "$APP"
+          mkdir -p ipa/Payload ../../saida
+          cp -R "$APP" ipa/Payload/
+          (cd ipa && zip -qry ../../../saida/TraduMana.ipa Payload)
+          ls -la ../../saida
+      - uses: actions/upload-artifact@v4
+        with:
+          name: iphone
+          path: app-celular/saida/
+
+  publicar:
+    needs: [apk, ipa]
+    if: always() && (needs.apk.result == 'success' || needs.ipa.result == 'success')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { path: saida, merge-multiple: true }
+      - name: Publica os arquivos para download
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          ls -la saida
+          ARQ=""
+          [ -f saida/TraduMana.apk ] && ARQ="$ARQ saida/TraduMana.apk"
+          [ -f saida/TraduMana.ipa ] && ARQ="$ARQ saida/TraduMana.ipa"
+          gh release delete apk-teste --yes --cleanup-tag 2>/dev/null || true
+          cat > notas.md <<NOTAS
+          Versão de testes ${VERSAO_NOME} do TraduMana (fora das lojas).
+
+          **Android:** abra esta página no celular, toque em **TraduMana.apk** e depois em Abrir. Se o celular pedir, permita "instalar apps desta fonte" para o navegador e toque em Instalar.
+
+          **iPhone:** baixe **TraduMana.ipa** no computador e instale com o Sideloadly (passo a passo no README do repositório). Com Apple ID grátis o app vale por 7 dias; depois é só reinstalar.
+
+          Ao abrir pela primeira vez, permita a câmera e espere o app baixar o banco de cartas (precisa de internet nessa hora).
+
+          Conteúdo de fã, não oficial, não aprovado nem endossado pela Wizards of the Coast.
+          NOTAS
+          gh release create apk-teste $ARQ \
+            --target "$GITHUB_SHA" --title "TraduMana ${VERSAO_NOME} (teste Android e iPhone)" \
+            --notes-file notas.md --latest

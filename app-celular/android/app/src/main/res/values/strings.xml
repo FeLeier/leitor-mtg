@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">TraduMana</string>
+    <string name="title_activity_main">TraduMana</string>
+    <string name="package_name">br.tradumana.app</string>
+    <string name="custom_url_scheme">br.tradumana.app</string>
+</resources>
