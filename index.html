@@ -288,14 +288,23 @@ function fill(box){
   if(d.note)box.append(el("p","nota",d.note));
   box.append(preco(d));
 }
-/* preço: referência do Scryfall (US$/€, edição mais recente) + link para a página da carta na LigaMagic */
+/* preço: US$ do Scryfall (edição mais recente), convertido em R$ pela cotação do dia, + link para a carta na LigaMagic */
+let USD=null;try{USD=JSON.parse(localStorage.getItem("cotacao")||"null")}catch(e){}
+async function cotacao(){
+  if(USD&&Date.now()-USD.t<12*36e5)return;
+  let v=null;
+  try{const r=await fetch("https://economia.awesomeapi.com.br/json/last/USD-BRL");if(r.ok)v=parseFloat((await r.json()).USDBRL.bid)}catch(e){}
+  if(!v)try{const r=await fetch("https://api.frankfurter.dev/v1/latest?base=USD&symbols=BRL");if(r.ok)v=(await r.json()).rates.BRL}catch(e){}
+  if(v>0){USD={v,t:Date.now()};try{localStorage.setItem("cotacao",JSON.stringify(USD))}catch(e){}if(shown)render()}
+}
+cotacao();
 function preco(d){
-  const w=el("div","preco"),p=d.pr||{},fx=v=>v?Number(v).toFixed(2).replace(".",","):null;
-  const usd=fx(p.usd)||fx(p.usd_foil),eur=fx(p.eur)||fx(p.eur_foil);
-  if(usd||eur){if(usd)w.append(el("span","v","US$ "+usd));if(eur)w.append(el("span","v","€ "+eur))}
-  else w.append(el("span",null,"Sem preço de referência"));
-  const a=el("a",null,"Ver preço na LigaMagic ↗");a.href="https://www.ligamagic.com.br/?view=cards/card&card="+encodeURIComponent(d.en);a.target="_blank";a.rel="noopener";w.append(a);
-  if(usd||eur)w.append(el("small",null,"Referência do Scryfall"+(d.set?", edição "+d.set:"")+". Preço em reais: abra a LigaMagic."));
+  const w=el("div","preco"),p=d.pr||{},br=n=>n.toFixed(2).replace(".",",");
+  const foil=!p.usd&&!!p.usd_foil,u=parseFloat(p.usd||p.usd_foil);
+  if(u>0){w.append(el("span","v","US$ "+br(u)+(foil?" (foil)":"")));if(USD)w.append(el("span","v","≈ R$ "+br(u*USD.v)))}
+  else w.append(el("span",null,d.pr?"Sem preço em dólar":"Preço em dólar precisa de internet"));
+  const a=el("a",null,"Ver na LigaMagic ↗");a.href="https://www.ligamagic.com.br/?view=cards/card&card="+encodeURIComponent(d.en);a.target="_blank";a.rel="noopener";w.append(a);
+  if(u>0)w.append(el("small",null,"Preço TCGplayer via Scryfall"+(d.set?", edição "+d.set:"")+(USD?". Dólar a R$ "+br(USD.v)+" em "+new Date(USD.t).toLocaleDateString("pt-BR"):"")+". Na LigaMagic o preço em reais pode ser outro."));
   return w;
 }
 function render(){fill($("res"));fill($("res2"));const t=showEn?"Ver em português":"Ver em inglês";$("lang").textContent=t;$("lang2").textContent=showEn?"Português":"Inglês"}
