@@ -86,17 +86,19 @@ def recorte_com_folga(img):
     return img.crop(tuple(round(v) for v in box)).resize((GUARDA, GUARDA), Image.BILINEAR)
 
 
-def preparar_dados(pasta, limite, paralelo):
-    os.makedirs(pasta, exist_ok=True)
-    lista_f = os.path.join(pasta, "lista.json")
-    if os.path.exists(lista_f):
-        rows = json.load(open(lista_f))
+def preparar_dados(pasta, limite, paralelo, saida):
+    os.makedirs(pasta, exist_ok=True); os.makedirs(saida, exist_ok=True)
+    # a lista final fica junto da saída: se o treino cair e recomeçar, as cartas mantêm a mesma ordem
+    final_f = os.path.join(saida, "lista_final.json")
+    fixa = os.path.exists(final_f)
+    if fixa:
+        rows = json.load(open(final_f))
+        log("usando a lista salva:", len(rows))
     else:
         rows = lista_artes()
-        json.dump(rows, open(lista_f, "w"))
-    if limite:
-        random.Random(1).shuffle(rows)
-        rows = rows[:limite]
+        if limite:
+            random.Random(1).shuffle(rows)
+            rows = rows[:limite]
     falta = [r for r in rows if not os.path.exists(os.path.join(pasta, r["id"] + ".jpg"))]
     log("imagens já baixadas:", len(rows) - len(falta), "faltam:", len(falta))
 
@@ -114,7 +116,9 @@ def preparar_dados(pasta, limite, paralelo):
             n += 1; ok += res
             if n % 2000 == 0:
                 log(f"baixadas {n}/{len(falta)} ({n / (time.time() - t0):.1f}/s)")
-    rows = [r for r in rows if os.path.exists(os.path.join(pasta, r["id"] + ".jpg"))]
+    if not fixa:
+        rows = [r for r in rows if os.path.exists(os.path.join(pasta, r["id"] + ".jpg"))]
+        json.dump(rows, open(final_f, "w"))
     log("imagens prontas:", len(rows))
     return rows
 
@@ -213,8 +217,7 @@ def treinar(args, rows):
     class DS(Dataset):
         def __len__(self): return len(rows)
         def __getitem__(self, i):
-            a = np.asarray(Image.open(os.path.join(args.dados, rows[i]["id"] + ".jpg")).convert("RGB"))
-            return torch.from_numpy(a.copy()).permute(2, 0, 1), i
+            return torch.from_numpy(abrir(args, rows[i])).permute(2, 0, 1), i
 
     dl = DataLoader(DS(), batch_size=args.lote, shuffle=True, num_workers=args.workers, drop_last=True, pin_memory=True, persistent_workers=args.workers > 0)
     rede = Rede(args.backbone, args.dim, pretrained=not args.sem_pesos).to(dev).to(memory_format=torch.channels_last)
@@ -256,9 +259,16 @@ def treinar(args, rows):
     return rede
 
 
+def abrir(args, r):
+    try:
+        return np.asarray(Image.open(os.path.join(args.dados, r["id"] + ".jpg")).convert("RGB")).copy()
+    except Exception:
+        return np.full((GUARDA, GUARDA, 3), 128, np.uint8)  # imagem que falhou no download
+
+
 def carregar_lote(rows, idx, args):
     import torch
-    return torch.stack([torch.from_numpy(np.asarray(Image.open(os.path.join(args.dados, rows[i]["id"] + ".jpg")).convert("RGB")).copy()).permute(2, 0, 1) for i in idx])
+    return torch.stack([torch.from_numpy(abrir(args, rows[i])).permute(2, 0, 1) for i in idx])
 
 
 def limpo(x):
@@ -404,7 +414,7 @@ def main():
     if args.rows_json:
         rows = json.load(open(args.rows_json))
     else:
-        rows = preparar_dados(args.dados, args.limite, args.paralelo)
+        rows = preparar_dados(args.dados, args.limite, args.paralelo, args.saida)
     rede = treinar(args, rows)
     exportar(rede, args)
     final = {}
@@ -421,13 +431,14 @@ def main():
         log(arq, json.dumps(resumo, ensure_ascii=False))
         final[arq] = resumo
     json.dump(final, open(os.path.join(args.saida, "resumo.json"), "w"), ensure_ascii=False, indent=1)
-    with zipfile.ZipFile("saida_leitor_mtg.zip", "w", zipfile.ZIP_DEFLATED) as z:
+    zip_f = os.path.join(os.path.dirname(os.path.abspath(args.saida)), "saida_leitor_mtg.zip")
+    with zipfile.ZipFile(zip_f, "w", zipfile.ZIP_DEFLATED) as z:
         for raiz, _, arqs in os.walk(args.saida):
             for a in arqs:
-                if raiz == args.saida and (a == "checkpoint.pt" or a.endswith(".onnx")):
+                if os.path.abspath(raiz) == os.path.abspath(args.saida) and (a in ("checkpoint.pt", "lista_final.json") or a.endswith(".onnx")):
                     continue  # o modelo já vai dentro da pasta arte_*
                 z.write(os.path.join(raiz, a), os.path.relpath(os.path.join(raiz, a), args.saida))
-    log("pronto: saida_leitor_mtg.zip")
+    log("pronto:", zip_f)
 
 
 if __name__ == "__main__":
