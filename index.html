@@ -56,6 +56,7 @@ video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;backgrou
 .tx p{margin:0 0 10px}
 .m{display:inline-grid;place-items:center;min-width:1.25em;height:1.25em;padding:0 .2em;border-radius:99px;font:700 .72em Inter;color:#111;background:#cfc8bb;vertical-align:.08em;margin:0 1px}
 .m.W{background:#f6efd2}.m.U{background:#86bbe8}.m.B{background:#b3a6a6}.m.R{background:#ef8f6e}.m.G{background:#82c897}.m.C{background:#d4d0ca}
+.preco{margin:14px 0 0;padding:10px 12px;border-radius:12px;background:#ffffff0d;display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;font-size:15px}.preco .vals{display:flex;flex-direction:column;line-height:1.3}.preco .v{font-weight:600;font-size:19px}.preco .us{color:var(--mute);font-size:14px}.preco small{flex-basis:100%;color:var(--mute);font-size:12px}.preco a{margin-left:auto;color:var(--acc);font-weight:600;text-decoration:none;min-height:36px;display:inline-flex;align-items:center}
 .nota{margin:12px 0 0;padding:10px 12px;border-radius:12px;background:#ff6b6b1c;color:#ffc0c0;font-size:15px}
 .empty{color:var(--mute);padding:6px 0 14px}
 .row{display:flex;gap:10px;margin:14px 0 4px;flex-wrap:wrap}
@@ -268,7 +269,7 @@ function metrics(raw,conf,m){const avg=times.length?Math.round(times.reduce((a,b
 async function info(name){
   if(cache.has(name))return cache.get(name);
   let d={en:name};
-  try{const r=await fetch("https://api.scryfall.com/cards/named?exact="+encodeURIComponent(name));if(r.ok){const j=await r.json();const f=j.card_faces?j.card_faces[0]:j;d.te=f.type_line;d.ten=f.oracle_text||""}}catch(e){}
+  try{const r=await fetch("https://api.scryfall.com/cards/named?exact="+encodeURIComponent(name));if(r.ok){const j=await r.json();const f=j.card_faces?j.card_faces[0]:j;d.te=f.type_line;d.ten=f.oracle_text||"";d.pr=j.prices||null;d.set=j.set_name||""}}catch(e){}
   const P=PRINT[name]&&PRINT[name].pt;
   if(ARENA[name]){const a=ARENA[name];Object.assign(d,{pt:a[0],tp:a[1],tx:a[2],src:"arena"});if(a.length>3)d.back={en:a[3],pt:a[4],tp:a[5],tx:a[6]}}
   else if(P){const f=P.faces;Object.assign(d,{pt:f[0].name,tp:f[0].type||"",tx:f[0].text||"",src:"impressa"});if(f[1])d.back={pt:f[1].name,tp:f[1].type||"",tx:f[1].text||""}}
@@ -285,6 +286,26 @@ function fill(box){
   box.append(rich(en?(d.ten||""):d.tx));
   if(d.back&&!en){box.append(el("div","ty",d.back.pt+" · "+d.back.tp),rich(d.back.tx))}
   if(d.note)box.append(el("p","nota",d.note));
+  box.append(preco(d));
+}
+/* preço: US$ do Scryfall (edição mais recente), convertido em R$ pela cotação do dia, + link para a carta na LigaMagic */
+let USD=null;try{USD=JSON.parse(localStorage.getItem("cotacao")||"null")}catch(e){}
+async function cotacao(){
+  if(USD&&Date.now()-USD.t<12*36e5)return;
+  let v=null;
+  try{const r=await fetch("https://economia.awesomeapi.com.br/json/last/USD-BRL");if(r.ok)v=parseFloat((await r.json()).USDBRL.bid)}catch(e){}
+  if(!v)try{const r=await fetch("https://api.frankfurter.dev/v1/latest?base=USD&symbols=BRL");if(r.ok)v=(await r.json()).rates.BRL}catch(e){}
+  if(v>0){USD={v,t:Date.now()};try{localStorage.setItem("cotacao",JSON.stringify(USD))}catch(e){}if(shown)render()}
+}
+cotacao();
+function preco(d){
+  const w=el("div","preco"),p=d.pr||{},br=n=>n.toFixed(2).replace(".",",");
+  const foil=!p.usd&&!!p.usd_foil,u=parseFloat(p.usd||p.usd_foil);
+  if(u>0){const c=el("div","vals");if(USD)c.append(el("span","v","R$ "+br(u*USD.v)+(foil?" (foil)":"")));c.append(el("span",USD?"us":"v","US$ "+br(u)+(USD?"":foil?" (foil)":"")));w.append(c)}
+  else w.append(el("span",null,d.pr?"Sem preço em dólar":"Preço em dólar precisa de internet"));
+  const a=el("a",null,"Ver na LigaMagic ↗");a.href="https://www.ligamagic.com.br/?view=cards/card&card="+encodeURIComponent(d.en);a.target="_blank";a.rel="noopener";w.append(a);
+  if(u>0)w.append(el("small",null,"Valor em reais convertido do preço TCGplayer (Scryfall)"+(d.set?", edição "+d.set:"")+(USD?". Dólar a R$ "+br(USD.v)+" em "+new Date(USD.t).toLocaleDateString("pt-BR"):"")+". Na LigaMagic o preço em reais pode ser outro."));
+  return w;
 }
 function render(){fill($("res"));fill($("res2"));const t=showEn?"Ver em português":"Ver em inglês";$("lang").textContent=t;$("lang2").textContent=showEn?"Português":"Inglês"}
 async function showCard(name,fromScan){
