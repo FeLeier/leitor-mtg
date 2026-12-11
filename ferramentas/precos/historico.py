@@ -24,7 +24,8 @@ ids = {}
 with baixa("AllIdentifiers.json.xz") as f:
     for uuid, c in ijson.kvitems(f, "data"):
         sid = (c.get("identifiers") or {}).get("scryfallId")
-        if sid and (c.get("availability") is None or "paper" in c.get("availability")):
+        ruim = c.get("layout") in ("token", "double_faced_token", "emblem", "art_series") or c.get("isOversized") or c.get("isFunny") or c.get("isOnlineOnly")
+        if sid and not ruim and (c.get("availability") is None or "paper" in c.get("availability")):
             ids[uuid] = (sid, c.get("name", "").split(" // ")[0], c.get("setCode", ""))
 print("ids", len(ids), flush=True)
 
@@ -56,19 +57,25 @@ for k, v in shards.items():
     with open(os.path.join(saida, "h", k + ".json"), "w") as o:
         json.dump({"dias": dias, "c": v}, o, separators=(",", ":"))
 
-def ultimo(s, ate):
-    ds = [d for d in s if d <= ate]
-    return s[max(ds)] if ds else None
+def mediana(s, ate, n=3):
+    # mediana dos últimos n dias com preço até a data: um dia de preço errado não vira "alta"
+    ds = sorted(d for d in s if d <= ate)[-n:]
+    if not ds:
+        return None
+    v = sorted(s[d] for d in ds)
+    return v[len(v) // 2]
 
 fim = dias[-1]
 ini = (datetime.date.fromisoformat(fim) - datetime.timedelta(days=7)).isoformat()
 mov = {}
 for sid, (s, nome, setc) in series.items():
-    a, b = ultimo(s, ini), s.get(fim)
-    if not a or not b or max(a, b) < 2:  # ignora cartas baratas, onde % engana
+    if fim not in s:
+        continue
+    a, b = mediana(s, ini), mediana(s, fim)
+    if not a or not b or min(a, b) < 2:  # ignora cartas baratas, onde % engana
         continue
     pct = (b - a) / a * 100
-    if abs(pct) < 10:
+    if abs(pct) < 10 or abs(pct) > 400:  # acima disso costuma ser erro de dado
         continue
     atual = mov.get(nome)
     if atual is None or abs(pct) > abs(atual["p"]):

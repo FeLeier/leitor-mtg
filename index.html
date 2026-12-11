@@ -231,6 +231,9 @@ summary{cursor:pointer;min-height:36px;display:flex;align-items:center}
 .toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 70px);transform:translateX(-50%);background:#000d;border:1px solid var(--line);border-radius:99px;padding:6px 14px;font-size:14px;z-index:50;opacity:0;transition:opacity .25s;pointer-events:none;white-space:nowrap}
 .toast.on{opacity:1}
 .h3{font:600 16px Sora,sans-serif;margin:20px 0 6px}
+.ph{margin-top:12px}.ph svg{display:block;width:100%;height:96px}.ph .lg{display:flex;justify-content:space-between;color:var(--mute);font-size:12.5px;margin-top:4px}
+.chg{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.chg span{font-size:13px;border-radius:99px;padding:3px 10px;background:#ffffff10}
+.up{color:#4ade80}.dn{color:#f87171}
 .pc{margin:12px 0;padding:14px;border-radius:16px;background:var(--panel);border:1px solid var(--line)}
 .pc .v{font:700 30px Sora,sans-serif;background:var(--g);-webkit-background-clip:text;background-clip:text;color:transparent}
 .pc .us{color:var(--mute)}
@@ -321,6 +324,10 @@ summary{cursor:pointer;min-height:36px;display:flex;align-items:center}
     <div class="find"><input id="pq" placeholder="Buscar preço de uma carta" autocomplete="off" aria-label="Buscar preço de uma carta"><ul class="sug" id="psug"></ul></div>
     <div class="row" style="margin-top:10px"><button class="pri" id="pscan">Escanear para ver preço</button></div>
     <div id="pcard"></div>
+    <h3 class="h3">Altas e quedas da semana</h3>
+    <div class="seg wide" id="mvseg"><button data-m="sobe" aria-pressed="true">Subiram</button><button data-m="desce" aria-pressed="false">Caíram</button></div>
+    <ul class="list" id="pmov"></ul>
+    <p class="deckinfo" id="pmovinfo"></p>
     <h3 class="h3">Pesquisas recentes</h3>
     <ul class="list" id="prec"></ul>
     <h3 class="h3">Mais caras da sua coleção</h3>
@@ -405,6 +412,8 @@ let ALTS=[],SCAN=null,pass=0,lastT=0,NAMES=[],KEYS=[],worker=null,live=true,busy
 let mode="a";try{mode=localStorage.getItem("modo")||"a"}catch(e){}
 const cache=new Map();
 function lev(a,b){if(Math.abs(a.length-b.length)>4)return 99;const m=a.length,n=b.length;let p=Array(n+1).fill(0).map((_,j)=>j);for(let i=1;i<=m;i++){const q=[i];for(let j=1;j<=n;j++)q[j]=Math.min(p[j]+1,q[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=q}return p[n]}
+const CAND={};// alternativas da última leitura de cada carta, para o "Não é essa"
+function bestN(t,k=4,N=AN(),K=AK()){const q=norm(t);if(q.length<3)return [];const r=[];for(let i=0;i<K.length;i++){const d=lev(q,K[i]);if(r.length<k||d<r[r.length-1][1]){r.push([i,d]);r.sort((a,b)=>a[1]-b[1]);if(r.length>k)r.pop()}}return r.filter(([i,d])=>1-d/Math.max(q.length,K[i].length)>.5).map(([i])=>N[i])}
 function best(t,N=AN(),K=AK()){const k=norm(t);if(k.length<3)return null;let bi=-1,bd=99;for(let i=0;i<K.length;i++){const d=lev(k,K[i]);if(d<bd){bd=d;bi=i;if(!d)break}}if(bi<0)return null;return{name:N[bi],score:1-bd/Math.max(k.length,K[bi].length)}}
 const AN=()=>deckOn()?DECKN:NAMES,AK=()=>deckOn()?DECKK:KEYS;
 function state(c,m){$("app").classList.toggle("ok",c==="ok");$("st").textContent=m}
@@ -414,7 +423,7 @@ function metrics(raw,conf,m){const avg=times.length?Math.round(times.reduce((a,b
 async function info(name){
   if(cache.has(name))return cache.get(name);
   let d={en:name};
-  try{const r=await fetch("https://api.scryfall.com/cards/named?exact="+encodeURIComponent(name));if(r.ok){const j=await r.json();const f=j.card_faces?j.card_faces[0]:j;d.te=f.type_line;d.ten=f.oracle_text||"";d.mana=f.mana_cost||j.mana_cost||"";d.colors=j.colors||f.colors||[];d.cmc=j.cmc;d.pr=j.prices||null;d.set=j.set_name||"";d.img=((j.image_uris||f.image_uris)||{}).normal||""}}catch(e){}
+  try{const r=await fetch("https://api.scryfall.com/cards/named?exact="+encodeURIComponent(name));if(r.ok){const j=await r.json();const f=j.card_faces?j.card_faces[0]:j;d.te=f.type_line;d.ten=f.oracle_text||"";d.mana=f.mana_cost||j.mana_cost||"";d.colors=j.colors||f.colors||[];d.cmc=j.cmc;d.pr=j.prices||null;d.set=j.set_name||"";d.sid=j.id;d.img=((j.image_uris||f.image_uris)||{}).normal||""}}catch(e){}
   const P=PRINT[name]&&PRINT[name].pt;
   if(ARENA[name]){const a=ARENA[name];Object.assign(d,{pt:a[0],tp:a[1],tx:a[2],src:"arena"});if(a.length>3)d.back={en:a[3],pt:a[4],tp:a[5],tx:a[6]}}
   else if(P){const f=P.faces;Object.assign(d,{pt:f[0].name,tp:f[0].type||"",tx:f[0].text||"",src:"impressa"});if(f[1])d.back={pt:f[1].name,tp:f[1].type||"",tx:f[1].text||""}}
@@ -541,7 +550,7 @@ async function artMsg(e){const m=e.data;ART.busy=false;
   if(m.t!=="res")return;
   ART.ms.push(m.ms0+m.ms+m.ms2);drawQuad(m.quad);ART.found=!!m.quad;if(ART.ms.length>20)ART.ms.shift();
   const name=ART.meta.nomes[m.n],marg=m.s1-m.s2;ART.last={name,s1:m.s1,marg,ms:m.ms,ms2:m.ms2};
-  if(live&&name&&marg>=amarg())await candidate(name,"arte");
+  if(live&&name&&marg>=amarg()){CAND[name]=(m.top||[]).map(i=>ART.meta.nomes[i]).filter(x=>x&&x!==name);await candidate(name,"arte")}
   requestAnimationFrame(artLoop);
 }
 $("artdl").onclick=$("artdl0").onclick=()=>artStart(artOn&&ART.st==="ready");
@@ -568,6 +577,7 @@ async function loop(){
       if(!raw)raw=data.text.trim().replace(/\s+/g," ").slice(0,60);
       metrics(raw,conf,m);
       if(live&&m&&conf>=50){
+        if(!CAND[m.name]||last!==m.name)CAND[m.name]=bestN(raw,5).filter(x=>x!==m.name);
         await candidate(m.name,"nome")
       }else if(live&&performance.now()-lastT>2500){streak=0;last=null;state("",shown?"Procurando outra carta…":"Procurando o nome da carta…")}
     }catch(e){state("","Erro na leitura")}
@@ -939,9 +949,9 @@ function quick(){const q=el("div","qa");q.innerHTML=`<button data-a="alt">${ico(
 $("res").addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!b)return;const a=b.dataset.a;
   if(a==="alt")notThis();else if(a==="flip")openFlip();else if(a==="read")openRead()});
 function notThis(){
-  const alts=(ALTS||[]).filter(n=>shown&&n!==shown.en).slice(0,3);
+  const alts=[...new Set(shown&&CAND[shown.en]||[])].filter(n=>n!==shown.en).slice(0,4);
   ov(`<h3>Qual é a carta?</h3><p class="sub">${alts.length?"As mais parecidas com a que a câmera viu.":"Busque pelo nome para trocar."}</p>
-   <div class="ch" style="flex-direction:column">${alts.map(n=>`<button data-n="${escH(n)}" style="justify-content:flex-start;border-radius:12px;min-height:52px">${escH(ptName(n)||n)}<small style="color:var(--mute)"> · ${escH(n)}</small></button>`).join("")}</div>
+   <div class="ch" style="flex-direction:column">${alts.map(n=>`<button class="opt" data-n="${escH(n)}"><b>${escH(ptName(n)||n)}</b><small>${escH(n)}</small></button>`).join("")}</div>
    <div class="find"><input id="fq" placeholder="Nome em inglês ou português" autocomplete="off" aria-label="Nome da carta"><ul class="sug" id="fsug"></ul></div><div class="row"><button data-x>Cancelar</button></div>`,
    b=>{if(b.dataset.n){closeOv();setLive(false);showCard(b.dataset.n);toast("Trocado")}});
   bindSearch($("fq"),$("fsug"),n=>{closeOv();setLive(false);showCard(n);toast("Trocado")});
@@ -1054,11 +1064,45 @@ async function priceCard(n){
   const lm="https://www.ligamagic.com.br/?view=cards/card&card="+encodeURIComponent(n);
   $("pcard").innerHTML=`<div class="pc"><b style="font:700 20px Sora,sans-serif">${escH(ptName(n)||n)}</b><div class="deckinfo" style="margin:0">${escH(n)}${d.set?" · "+escH(d.set):""}</div>
    ${u?`<div style="margin-top:8px">${c?`<span class="v">${brl(u*c.v)}</span> `:""}<span class="us">US$ ${u.toFixed(2)}${foil?" (foil)":""}</span></div>`:`<p class="deckinfo">${d.pr?"Sem preço em dólar para esta carta.":"O preço precisa de internet."}</p>`}
-   <div class="row"><a class="lk" href="${lm}" target="_blank" rel="noopener">Ver na LigaMagic ↗</a><button class="pri" id="padd">${colQty(n)?"Somar mais uma":"Pôr na coleção"}</button></div>
+   <div class="row"><a class="lk" href="${lm}" target="_blank" rel="noopener">LigaMagic ↗</a><button class="pri" id="padd">${colQty(n)?"Somar mais uma":"Pôr na coleção"}</button></div>
+   <div class="ph" id="phist"></div>
    <p class="deckinfo">${u?"Convertido do preço TCGplayer (Scryfall)"+(c?", dólar a R$ "+c.v.toFixed(2).replace(".",",")+" em "+new Date(c.t).toLocaleDateString("pt-BR"):"")+". Na LigaMagic o valor em reais pode ser outro.":""}${colQty(n)?" Você tem "+colQty(n)+" na coleção.":""}</p></div>`;
   $("padd").onclick=()=>{colAdd(n,1,"preco");drawCol();toast("Na coleção, pasta Precificação");priceCard(n)};
-  drawRecent();
+  drawRecent();if(d.sid)drawHistPrice(d.sid,c);
 }
+// histórico de 90 dias e altas/quedas: gerados todo dia do MTGJSON pelo workflow precos.yml
+const PRAW="https://raw.githubusercontent.com/FeLeier/leitor-mtg/precos/";
+const SHARD=new Map();
+function shard(k){if(!SHARD.has(k))SHARD.set(k,fetch(PRAW+"h/"+k+".json").then(r=>r.ok?r.json():null).catch(()=>null));return SHARD.get(k)}
+const pctH=(a,b)=>{if(!a||!b)return "";const p=(b-a)/a*100;return `<span class="${p>=0?"up":"dn"}">${p>=0?"▲":"▼"} ${Math.abs(p).toFixed(0)}%</span>`};
+const fmtD=d=>d.slice(8,10)+"/"+d.slice(5,7);
+async function drawHistPrice(sid,c){
+  const box=$("phist");if(!box)return;box.innerHTML=`<p class="deckinfo" style="margin:0">Buscando o histórico…</p>`;
+  const j=await shard(sid.slice(0,2));const p=j&&j.c[sid];if($("phist")!==box)return;
+  if(!p){box.innerHTML=`<p class="deckinfo" style="margin:0">Sem histórico de preço para esta impressão.</p>`;return}
+  const pts=p.map((v,i)=>[i,v]).filter(x=>x[1]!=null);if(pts.length<2){box.innerHTML="";return}
+  const k=c?c.v:1,vs=pts.map(x=>x[1]),mn=Math.min(...vs),mx=Math.max(...vs),W=300,H=90,n=p.length-1||1;
+  const X=i=>(i/n*W).toFixed(1),Y=v=>(H-6-(mx===mn?.5:(v-mn)/(mx-mn))*(H-12)).toFixed(1);
+  const path=pts.map((x,i)=>(i?"L":"M")+X(x[0])+" "+Y(x[1])).join(" ");
+  const last=pts[pts.length-1],at=d=>{const i=j.dias.length-1-d;for(let q=i;q>=0;q--)if(p[q]!=null)return p[q];return null};
+  const f=v=>c?brl(v*k):"US$ "+v.toFixed(2);
+  box.innerHTML=`<b style="font-size:14px">Últimos ${j.dias.length} dias</b>
+   <svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Gráfico do preço nos últimos ${j.dias.length} dias"><defs><linearGradient id="pg" x1="0" x2="1"><stop offset="0" stop-color="#8b5cf6"/><stop offset="1" stop-color="#22d3ee"/></linearGradient></defs>
+    <path d="${path} L${X(last[0])} ${H} L${X(pts[0][0])} ${H}Z" fill="#8b5cf622"/><path d="${path}" fill="none" stroke="url(#pg)" stroke-width="2.5" vector-effect="non-scaling-stroke"/></svg>
+   <div class="lg"><span>${fmtD(j.dias[0])}</span><span>menor ${f(mn)} · maior ${f(mx)}</span><span>${fmtD(j.dias[j.dias.length-1])}</span></div>
+   <div class="chg"><span>7 dias ${pctH(at(7),last[1])||"–"}</span><span>30 dias ${pctH(at(30),last[1])||"–"}</span><span>90 dias ${pctH(pts[0][1],last[1])||"–"}</span></div>`;
+}
+let MOV=null,MVM="sobe";
+async function drawMovers(){
+  if(!MOV)MOV=fetch(PRAW+"movers.json").then(r=>r.ok?r.json():null).catch(()=>null);
+  const m=await MOV,c=USD;
+  if(!m){$("pmov").innerHTML=`<li class="empty">As altas e quedas precisam de internet.</li>`;$("pmovinfo").textContent="";return}
+  const l=(m[MVM]||[]).slice().sort((a,b)=>(colQty(b.n)?1:0)-(colQty(a.n)?1:0)).slice(0,8);
+  $("pmov").innerHTML=l.map(x=>`<li><button data-n="${escH(x.n)}"><span class="g"><b>${escH(ptName(x.n)||x.n)}${colQty(x.n)?' <span class="pill">na coleção</span>':""}</b><small>${escH(x.n)} · ${escH(x.set)} · ${c?brl(x.de*c.v)+" → "+brl(x.para*c.v):"US$ "+x.de+" → "+x.para}</small></span><span class="r ${x.p>=0?"up":"dn"}">${x.p>=0?"▲":"▼"} ${Math.abs(x.p).toFixed(0)}%</span></button></li>`).join("")||`<li class="empty">Nada mudou muito nesta semana.</li>`;
+  $("pmovinfo").textContent="Cartas de US$ 2 ou mais que mudaram 10% ou mais entre "+new Date(m.desde+"T12:00").toLocaleDateString("pt-BR")+" e "+new Date(m.ate+"T12:00").toLocaleDateString("pt-BR")+" no TCGplayer (dados do MTGJSON). Suas cartas aparecem primeiro.";
+}
+$("mvseg").onclick=e=>{const b=e.target.closest("[data-m]");if(!b)return;MVM=b.dataset.m;$("mvseg").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));drawMovers()};
+$("pmov").onclick=e=>{const b=e.target.closest("[data-n]");if(b){priceCard(b.dataset.n);$("t-price").querySelector(".body").scrollTop=0}};
 function drawRecent(){$("prec").innerHTML=PREC.map(n=>`<li><button data-n="${escH(n)}"><span class="g"><b>${escH(ptName(n)||n)}</b><small>${escH(n)}</small></span></button></li>`).join("")||`<li class="empty">Nenhuma ainda.</li>`}
 bindSearch($("pq"),$("psug"),priceCard);
 $("pscan").onclick=()=>ov(`<h3>Escanear para ver preço</h3><p class="sub">Cada carta lida mostra o valor em R$ e soma o total. Quer guardar essas cartas na coleção?</p>
@@ -1067,7 +1111,7 @@ $("pscan").onclick=()=>ov(`<h3>Escanear para ver preço</h3><p class="sub">Cada 
 $("prec").onclick=e=>{const b=e.target.closest("[data-n]");if(b){priceCard(b.dataset.n);$("t-price").querySelector(".body").scrollTop=0}};
 $("ptop").onclick=$("prec").onclick;
 async function drawPrice(){
-  drawRecent();const ns=[...new Set(COLX.map(x=>x.n))];
+  drawRecent();drawMovers();const ns=[...new Set(COLX.map(x=>x.n))];
   if(!ns.length){$("ptop").innerHTML=`<li class="empty">Sua coleção está vazia.</li>`;$("pinfo").textContent="";return}
   $("pinfo").textContent="Atualizando os preços da coleção…";
   await Promise.all([ensureMeta(ns),cotacao()]);
@@ -1078,7 +1122,7 @@ async function drawPrice(){
 }
 
 setMode(mode);
-window.LEITOR={ART,artStart,showCard,go}; // usado nos testes automáticos
+window.LEITOR={ART,artStart,showCard,go,bestN,CAND}; // usado nos testes automáticos
 }
 </script>
 </body>
