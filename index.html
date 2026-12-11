@@ -56,6 +56,7 @@ video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;backgrou
 .tx p{margin:0 0 10px}
 .m{display:inline-grid;place-items:center;min-width:1.25em;height:1.25em;padding:0 .2em;border-radius:99px;font:700 .72em Inter;color:#111;background:#cfc8bb;vertical-align:.08em;margin:0 1px}
 .m.W{background:#f6efd2}.m.U{background:#86bbe8}.m.B{background:#b3a6a6}.m.R{background:#ef8f6e}.m.G{background:#82c897}.m.C{background:#d4d0ca}
+.preco{margin:14px 0 0;padding:10px 12px;border-radius:12px;background:#ffffff0d;display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;font-size:15px}.preco .v{font-weight:600}.preco small{flex-basis:100%;color:var(--mute);font-size:12px}.preco a{margin-left:auto;color:var(--acc);font-weight:600;text-decoration:none;min-height:36px;display:inline-flex;align-items:center}
 .nota{margin:12px 0 0;padding:10px 12px;border-radius:12px;background:#ff6b6b1c;color:#ffc0c0;font-size:15px}
 .empty{color:var(--mute);padding:6px 0 14px}
 .row{display:flex;gap:10px;margin:14px 0 4px;flex-wrap:wrap}
@@ -268,7 +269,7 @@ function metrics(raw,conf,m){const avg=times.length?Math.round(times.reduce((a,b
 async function info(name){
   if(cache.has(name))return cache.get(name);
   let d={en:name};
-  try{const r=await fetch("https://api.scryfall.com/cards/named?exact="+encodeURIComponent(name));if(r.ok){const j=await r.json();const f=j.card_faces?j.card_faces[0]:j;d.te=f.type_line;d.ten=f.oracle_text||""}}catch(e){}
+  try{const r=await fetch("https://api.scryfall.com/cards/named?exact="+encodeURIComponent(name));if(r.ok){const j=await r.json();const f=j.card_faces?j.card_faces[0]:j;d.te=f.type_line;d.ten=f.oracle_text||"";d.pr=j.prices||null;d.set=j.set_name||""}}catch(e){}
   const P=PRINT[name]&&PRINT[name].pt;
   if(ARENA[name]){const a=ARENA[name];Object.assign(d,{pt:a[0],tp:a[1],tx:a[2],src:"arena"});if(a.length>3)d.back={en:a[3],pt:a[4],tp:a[5],tx:a[6]}}
   else if(P){const f=P.faces;Object.assign(d,{pt:f[0].name,tp:f[0].type||"",tx:f[0].text||"",src:"impressa"});if(f[1])d.back={pt:f[1].name,tp:f[1].type||"",tx:f[1].text||""}}
@@ -285,6 +286,17 @@ function fill(box){
   box.append(rich(en?(d.ten||""):d.tx));
   if(d.back&&!en){box.append(el("div","ty",d.back.pt+" · "+d.back.tp),rich(d.back.tx))}
   if(d.note)box.append(el("p","nota",d.note));
+  box.append(preco(d));
+}
+/* preço: referência do Scryfall (US$/€, edição mais recente) + link para a página da carta na LigaMagic */
+function preco(d){
+  const w=el("div","preco"),p=d.pr||{},fx=v=>v?Number(v).toFixed(2).replace(".",","):null;
+  const usd=fx(p.usd)||fx(p.usd_foil),eur=fx(p.eur)||fx(p.eur_foil);
+  if(usd||eur){if(usd)w.append(el("span","v","US$ "+usd));if(eur)w.append(el("span","v","€ "+eur))}
+  else w.append(el("span",null,"Sem preço de referência"));
+  const a=el("a",null,"Ver preço na LigaMagic ↗");a.href="https://www.ligamagic.com.br/?view=cards/card&card="+encodeURIComponent(d.en);a.target="_blank";a.rel="noopener";w.append(a);
+  if(usd||eur)w.append(el("small",null,"Referência do Scryfall"+(d.set?", edição "+d.set:"")+". Preço em reais: abra a LigaMagic."));
+  return w;
 }
 function render(){fill($("res"));fill($("res2"));const t=showEn?"Ver em português":"Ver em inglês";$("lang").textContent=t;$("lang2").textContent=showEn?"Português":"Inglês"}
 async function showCard(name,fromScan){
