@@ -56,7 +56,7 @@ video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;backgrou
 .tx p{margin:0 0 10px}
 .m{display:inline-grid;place-items:center;min-width:1.25em;height:1.25em;padding:0 .2em;border-radius:99px;font:700 .72em Inter;color:#111;background:#cfc8bb;vertical-align:.08em;margin:0 1px}
 .m.W{background:#f6efd2}.m.U{background:#86bbe8}.m.B{background:#b3a6a6}.m.R{background:#ef8f6e}.m.G{background:#82c897}.m.C{background:#d4d0ca}
-.preco{margin:14px 0 0;padding:10px 12px;border-radius:12px;background:#ffffff0d;display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;font-size:15px}.preco .v{font-weight:600}.preco small{flex-basis:100%;color:var(--mute);font-size:12px}.preco a{margin-left:auto;color:var(--acc);font-weight:600;text-decoration:none;min-height:36px;display:inline-flex;align-items:center}
+.preco{margin:14px 0 0;padding:10px 12px;border-radius:12px;background:#ffffff0d;display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;font-size:15px}.preco .vals{display:flex;flex-direction:column;line-height:1.3}.preco .v{font-weight:600;font-size:19px}.preco .us{color:var(--mute);font-size:14px}.preco small{flex-basis:100%;color:var(--mute);font-size:12px}.preco a{margin-left:auto;color:var(--acc);font-weight:600;text-decoration:none;min-height:36px;display:inline-flex;align-items:center}
 .nota{margin:12px 0 0;padding:10px 12px;border-radius:12px;background:#ff6b6b1c;color:#ffc0c0;font-size:15px}
 .empty{color:var(--mute);padding:6px 0 14px}
 .row{display:flex;gap:10px;margin:14px 0 4px;flex-wrap:wrap}
@@ -301,10 +301,10 @@ cotacao();
 function preco(d){
   const w=el("div","preco"),p=d.pr||{},br=n=>n.toFixed(2).replace(".",",");
   const foil=!p.usd&&!!p.usd_foil,u=parseFloat(p.usd||p.usd_foil);
-  if(u>0){w.append(el("span","v","US$ "+br(u)+(foil?" (foil)":"")));if(USD)w.append(el("span","v","≈ R$ "+br(u*USD.v)))}
+  if(u>0){const c=el("div","vals");if(USD)c.append(el("span","v","R$ "+br(u*USD.v)+(foil?" (foil)":"")));c.append(el("span",USD?"us":"v","US$ "+br(u)+(USD?"":foil?" (foil)":"")));w.append(c)}
   else w.append(el("span",null,d.pr?"Sem preço em dólar":"Preço em dólar precisa de internet"));
   const a=el("a",null,"Ver na LigaMagic ↗");a.href="https://www.ligamagic.com.br/?view=cards/card&card="+encodeURIComponent(d.en);a.target="_blank";a.rel="noopener";w.append(a);
-  if(u>0)w.append(el("small",null,"Preço TCGplayer via Scryfall"+(d.set?", edição "+d.set:"")+(USD?". Dólar a R$ "+br(USD.v)+" em "+new Date(USD.t).toLocaleDateString("pt-BR"):"")+". Na LigaMagic o preço em reais pode ser outro."));
+  if(u>0)w.append(el("small",null,"Valor em reais convertido do preço TCGplayer (Scryfall)"+(d.set?", edição "+d.set:"")+(USD?". Dólar a R$ "+br(USD.v)+" em "+new Date(USD.t).toLocaleDateString("pt-BR"):"")+". Na LigaMagic o preço em reais pode ser outro."));
   return w;
 }
 function render(){fill($("res"));fill($("res2"));const t=showEn?"Ver em português":"Ver em inglês";$("lang").textContent=t;$("lang2").textContent=showEn?"Português":"Inglês"}
