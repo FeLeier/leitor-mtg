@@ -19,6 +19,8 @@ jobs:
       - run: pip install ijson
       - run: |
           mkdir -p /tmp/w && cd /tmp/w
+          for f in AllIdentifiers AllPrices; do curl -fsSL --retry 3 -A "TraduMana/1.0 (github.com/FeLeier/leitor-mtg)" -o $f.json.xz https://mtgjson.com/api/v5/$f.json.xz; done
+          ls -la
           python3 $GITHUB_WORKSPACE/ferramentas/precos/historico.py /tmp/saida
           du -sh /tmp/saida; ls /tmp/saida/h | wc -l; head -c 600 /tmp/saida/movers.json
       - name: Publica no ramo "precos" (só o dia mais recente, sem histórico de commits)
